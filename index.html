@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Cookie gear builder</title>
+    <!-- Looks: css/style.css | Game numbers: data/ | Logic: js/ -->
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Cookie gear builder</h1>
+      <p class="note">
+        Fan-made, with game art owned by Devsisters. Epic toppings (+12) and tart,
+        Legendary beascuit. Community numbers and your ranges, so check them in game.
+      </p>
+      <div id="bar" aria-label="Goal progress"></div>
+      <div class="cols">
+        <section class="panel" aria-label="Your build">
+          <div class="star" id="star"></div>
+          <div class="pill">Effect</div>
+          <div class="effect" id="effect"></div>
+          <div class="sets" id="sets"></div>
+          <div id="extra"></div>
+        </section>
+        <section class="panel" aria-label="Customize">
+          <nav role="tablist" id="tabs"></nav>
+          <div id="view"></div>
+        </section>
+      </div>
+      <div id="toast" role="status"></div>
+    </main>
+    <script src="data/toppings.js"></script>
+    <script src="data/substats.js"></script>
+    <script src="data/beascuit.js"></script>
+    <script src="data/starting-build.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/calculate.js"></script>
+    <script src="js/build-panel.js"></script>
+    <script src="js/edit-panel.js"></script>
+    <script src="js/events.js"></script>
+  </body>
+</html>
