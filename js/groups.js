@@ -15,7 +15,11 @@ function buildOrder() {
 
 const groupId = (name) => (Object.hasOwn(state.groupOf, name) ? state.groupOf[name] : "");
 const membersOf = (id) => buildOrder().filter((name) => groupId(name) === id);
+<<<<<<< HEAD
 const groupLabel = (group) => group.name.trim() || "Unnamed team";
+=======
+const groupLabel = (group) => group.name.trim() || "Unnamed group";
+>>>>>>> 33f3f75f75764e98b8733d1e3353ca2d58138b0d
 const hasRoom = (name, id) => !id || groupId(name) === id || membersOf(id).length < GROUP_SIZE;
 
 // Everything Undo needs to put back
@@ -35,7 +39,11 @@ function restore({ message, ...before }) {
 function addGroup() {
   buildOrder();
   undo = null;
+<<<<<<< HEAD
   state.groups.push({ id: "g" + Date.now(), name: "Team " + (state.groups.length + 1) });
+=======
+  state.groups.push({ id: "g" + Date.now(), name: "Group " + (state.groups.length + 1) });
+>>>>>>> 33f3f75f75764e98b8733d1e3353ca2d58138b0d
 }
 
 function toggleGroup(id) {
@@ -92,17 +100,29 @@ function groupedCards(names) {
     const open = !group.collapsed;
     return `<section class="group" data-drop="${group.id}">
       <div class="card"><button class="grip" data-ggrip="${group.id}">⠿</button><button data-toggle="${group.id}" aria-expanded="${open}"
+<<<<<<< HEAD
         aria-label="${open ? "Minimize" : "Expand"} team">${open ? "▾" : "▸"}</button><input data-gname="${group.id}" maxlength="40" aria-label="Team name">
       <small class="dim">${members.length}/${GROUP_SIZE}${full}</small>
       <button data-delgroup="${group.id}" aria-label="Remove team, keep its builds">✕</button></div>
+=======
+        aria-label="${open ? "Minimize" : "Expand"} group">${open ? "▾" : "▸"}</button><input data-gname="${group.id}" maxlength="40" aria-label="Group name">
+      <small class="dim">${members.length}/${GROUP_SIZE}${full}</small>
+      <button data-delgroup="${group.id}" aria-label="Remove group, keep its builds">✕</button></div>
+>>>>>>> 33f3f75f75764e98b8733d1e3353ca2d58138b0d
       <div class="members" ${open ? "" : "hidden"}>
       ${members.map(card).join("") || '<div class="dim">Drag a build here</div>'}</div></section>`;
   });
   const loose = membersOf("").map(card).join("");
   const rest = state.groups.length
+<<<<<<< HEAD
     ? `<section class="group" data-drop=""><div class="dim">Not in a team</div>${loose}</section>`
     : loose;
   return `<button id="addgroup">+ New team</button>${groups.join("")}${rest}`;
+=======
+    ? `<section class="group" data-drop=""><div class="dim">Not in a group</div>${loose}</section>`
+    : loose;
+  return `<button id="addgroup">+ New group</button>${groups.join("")}${rest}`;
+>>>>>>> 33f3f75f75764e98b8733d1e3353ca2d58138b0d
 }
 
 // Names are typed by the user, so set them as text, never as HTML
@@ -112,8 +132,13 @@ function fillGroups(names) {
     document.querySelector(`[data-bgrip="${i}"]`).setAttribute("aria-label", `Move ${name} (drag or arrow keys)`);
     const select = document.querySelector(`[data-move="${i}"]`);
     if (!select) return;
+<<<<<<< HEAD
     select.setAttribute("aria-label", `Team for ${name}`);
     select.add(new Option("No team", ""));
+=======
+    select.setAttribute("aria-label", `Group for ${name}`);
+    select.add(new Option("No group", ""));
+>>>>>>> 33f3f75f75764e98b8733d1e3353ca2d58138b0d
     for (const group of state.groups) {
       const option = new Option(groupLabel(group), group.id);
       option.disabled = !hasRoom(name, group.id);
