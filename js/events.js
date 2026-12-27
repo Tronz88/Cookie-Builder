@@ -19,6 +19,8 @@ function repairBuild() {
 }
 
 function drawUndo() {
+  // the message has to sit inside an open pop-up, or it can't be tapped
+  (openPanel ? byId("panel") : document.querySelector("main")).append(byId("toast"));
   byId("toast").innerHTML = undo
     ? '<span></span><button id="undobtn">Undo</button><button id="dismiss" aria-label="Dismiss">✕</button>'
     : "";
@@ -66,7 +68,7 @@ document.addEventListener("input", (event) => {
     save();
     return;
   } else if (input.dataset.goal) {
-    state.goals[input.dataset.goal] = input.value === "" ? undefined : +input.value;
+    state.goals[input.dataset.goal] = input.value === "" ? "" : +input.value;
   } else {
     return;
   }
@@ -86,7 +88,12 @@ document.addEventListener("change", (event) => {
       else sub.v = Math.min(ranges[sub.s][1], Math.max(ranges[sub.s][0], sub.v));
     }
   } else if (input.id === "cmp") compareName = input.value;
-  else if (input.id === "exportmode") state.exportMode = input.value;
+  else if (input.id === "addgoal") {
+    state.goals[input.value] = "";
+    render();
+    byId("g-" + STATS.indexOf(input.value)).focus();
+    return;
+  }
   else if (input.dataset.team) {
     state.team[input.dataset.team] = input.value;
   }
@@ -128,7 +135,7 @@ document.addEventListener("click", (event) => {
   // the export window doesn't change the build, so no redraw
   if (button.id === "exportbtn") return runExport();
   if (button.id === "download") return downloadImage();
-  if (button.id === "close-export") return byId("export").close();
+  if (data.close === "export") return byId("export").close();
 
   if (data.step) {
     const input = button.parentNode.querySelector("input");
@@ -137,7 +144,12 @@ document.addEventListener("click", (event) => {
     return;
   }
 
-  if (data.tab) state.tab = +data.tab;
+  if (data.grip) return; // dragging is handled in js/drag.js
+  if (data.panel) openPanel = data.panel;
+  else if (data.close) openPanel = "";
+  else if (data.mode) state.exportMode = data.mode;
+  else if (data.removegoal) delete state.goals[data.removegoal];
+  else if (data.tab) state.tab = +data.tab;
   else if (data.slot) {
     state.tab = 0;
     state.sel = +data.slot;
@@ -154,10 +166,18 @@ document.addEventListener("click", (event) => {
     const name = names[data.load];
     const [tops, tart, bis, goals, note = ""] = JSON.parse(state.saved[name]);
     Object.assign(state, { tops, tart, bis, goals, note, name });
+    openPanel = ""; // close, so the loaded build is visible
   } else if (button.id === "undobtn") {
     state.saved = undo.saved;
     undo = null;
   } else if (button.id === "dismiss") undo = null;
+  render();
+});
+
+// The Esc key closes a pop-up without a click, so catch that too
+byId("panel").addEventListener("close", () => {
+  if (!openPanel) return;
+  openPanel = "";
   render();
 });
 

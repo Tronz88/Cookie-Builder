@@ -31,7 +31,7 @@ function picker(kind, selected) {
 function rollColor(stat, value) {
   const [low, high] = BEASCUIT_RANGES[stat];
   const position = (value - low) / (high - low);
-  if (value >= high) return "c-orange";
+  if (value >= high - 0.1 - 1e-9) return "c-orange"; // max, or 0.1 under it
   if (position >= COLOR_START.purple) return "c-purple";
   if (position >= COLOR_START.blue) return "c-blue";
   if (position >= COLOR_START.green) return "c-green";
@@ -46,7 +46,9 @@ function substatRow(key, sub, ranges, taken) {
   );
   const color = key.startsWith("b") && range ? rollColor(sub.s, sub.v) : "";
 
-  return `<div class="roll"><div class="r1">
+  return `<div class="roll" data-row="${key}"><div class="r1">
+      <button class="grip" data-grip="${key}"
+        aria-label="Move substat. Drag, or press the up and down arrows">⠿</button>
       <select data-key="${key}" aria-label="Substat">
         ${option("", "No substat", sub.s)}${options.join("")}</select>
       ${range ? `<output id="${key}-out" class="${color}">${percent(sub.v)}</output>` : ""}

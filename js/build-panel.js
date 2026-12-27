@@ -132,42 +132,71 @@ function drawBuild() {
   drawCompare();
 }
 
-function drawGoalsAndSaves() {
-  const names = Object.keys(state.saved);
-  const goals = STATS.map(
-    (stat, i) => `
-    <label for="g-${i}">${statName(stat)}</label>
-    <input type="number" min="0" step="0.1" id="g-${i}" data-goal="${stat}"
-      value="${state.goals[stat] ?? ""}" placeholder="none">`,
-  );
+function goalsPanel() {
+  const chosen = STATS.filter((stat) => state.goals[stat] != null);
+  const rows = chosen.map((stat) => {
+    const i = STATS.indexOf(stat);
+    return `<div class="goal"><label for="g-${i}">${statName(stat)}</label>
+      <input type="number" min="0" step="0.1" id="g-${i}" data-goal="${stat}"
+        value="${state.goals[stat]}" placeholder="0"><span>%</span>
+      <button data-removegoal="${stat}" aria-label="Remove ${statName(stat)} goal">✕</button></div>`;
+  });
+  const others = STATS.filter((stat) => !chosen.includes(stat));
+  return `${rows.join("")}
+    <select id="addgoal" aria-label="Add a stat goal">
+      <option value="">+ Add a stat</option>
+      ${others.map((stat) => `<option value="${stat}">${statName(stat)}</option>`).join("")}
+    </select>`;
+}
+
+function buildsPanel(names) {
   const saves = names.map(
     (name, i) => `
-    <div class="line"><input readonly data-name="${i}" aria-label="Saved build">
-    <button data-load="${i}">Load</button><button data-delete="${i}">Delete</button></div>`,
+    <div class="card"><b data-name="${i}"></b>
+    <button data-load="${i}">Load</button>
+    <button data-delete="${i}" aria-label="Delete">✕</button></div>`,
   );
   const compare = `
     <div class="line"><label for="cmp">Compare with</label>
     <select id="cmp" style="flex: 1"></select></div><div id="diff"></div>`;
+  return `<input id="name" placeholder="Build name" aria-label="Build name">
+    <textarea id="note" rows="2" maxlength="500"
+      placeholder="Note (optional)" aria-label="Build note"></textarea>
+    <button id="savebtn" class="primary">Save build</button>
+    ${saves.join("")}${names.length ? compare : ""}`;
+}
 
-  byId("extra").innerHTML = `
-    <details id="goals" ${goalsOpen ? "open" : ""}><summary>Stat goals</summary>
-      <div class="goals">${goals.join("")}</div></details>
-    <details id="saves" ${savesOpen ? "open" : ""}><summary>Name, note and saved builds</summary>
-      <div class="line"><input id="name" placeholder="Build name" aria-label="Build name">
-        <button id="savebtn">Save build</button></div>
-      <div class="line"><textarea id="note" rows="3" maxlength="500"
-        placeholder="Add a note (optional)" aria-label="Build note"></textarea></div>
-      ${saves.join("")}${names.length ? compare : ""}
-    </details>
-    ${exportMenu()}`;
-  byId("goals").ontoggle = (event) => (goalsOpen = event.target.open);
-  byId("saves").ontoggle = (event) => (savesOpen = event.target.open);
-  fillExportMenu(names);
+function drawGoalsAndSaves() {
+  const names = Object.keys(state.saved);
+  const tabs = [
+    ["goals", "Goals"],
+    ["builds", names.length ? `My builds (${names.length})` : "My builds"],
+    ["export", "Export"],
+  ].map(
+    ([id, label]) =>
+      `<button class="tool-${id}" data-panel="${id}" aria-expanded="${openPanel === id}">${label}</button>`,
+  );
+  let body = "";
+  if (openPanel === "goals") body = goalsPanel();
+  if (openPanel === "builds") body = buildsPanel(names);
+  if (openPanel === "export") body = exportPanel();
+
+  byId("extra").innerHTML = `<div class="tools">${tabs.join("")}</div>`;
+
+  // the chosen panel shows in a pop-up window
+  const dialog = byId("panel");
+  byId("panel-title").textContent = { goals: "Stat goals", builds: "My builds", export: "Export" }[openPanel] ?? "";
+  byId("panel-body").innerHTML = body ? `<div class="drawer tool-${openPanel}">${body}</div>` : "";
+  if (body && !dialog.open) dialog.showModal();
+  if (!body && dialog.open) dialog.close();
+
+  if (openPanel === "export") fillExportPanel(names);
+  if (openPanel !== "builds") return;
 
   // Names and notes are typed by the user, so set them as text, never as HTML
   byId("name").value = state.name;
   byId("note").value = state.note;
-  names.forEach((name, i) => (document.querySelector(`[data-name="${i}"]`).value = name));
+  names.forEach((name, i) => (document.querySelector(`[data-name="${i}"]`).textContent = name));
   if (names.length) {
     byId("cmp").add(new Option("Nothing", ""));
     names.forEach((name) => byId("cmp").add(new Option(name, name)));

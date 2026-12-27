@@ -29,11 +29,21 @@
         </section>
       </div>
       <div id="toast" role="status"></div>
+      <dialog id="panel" aria-labelledby="panel-title">
+        <header>
+          <h2 id="panel-title"></h2>
+          <button class="x" data-close="panel" aria-label="Close">✕</button>
+        </header>
+        <div id="panel-body"></div>
+      </dialog>
       <dialog id="export" aria-label="Exported image">
+        <header>
+          <h2>Your image</h2>
+          <button class="x" data-close="export" aria-label="Close">✕</button>
+        </header>
         <img id="export-picture" alt="Your build as an image" />
         <div class="line">
           <button id="download">Download image</button>
-          <button id="close-export">Close</button>
         </div>
         <p id="export-hint" class="dim">You can also right-click or long-press the image to save it.</p>
       </dialog>
@@ -48,6 +58,7 @@
     <script src="js/edit-panel.js"></script>
     <script src="data/images.js"></script>
     <script src="js/export.js"></script>
+    <script src="js/drag.js"></script>
     <script src="js/events.js"></script>
   </body>
 </html>

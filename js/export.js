@@ -250,38 +250,35 @@ function exportImage() {
   return showExport([currentBuild()], safeName || "cookie build");
 }
 
-// The "Export image" dropdown: one cookie, or a team of saved builds
-function exportMenu() {
+// The Export panel: one cookie, or a team of saved builds
+function exportPanel() {
   const team = state.exportMode === "team";
   const rows = Array.from(
     { length: TEAM_SIZE },
-    (_, i) => `<div class="line"><select id="team-${i}" data-team="${i}"
-      aria-label="Cookie ${i + 1}" style="flex: 1"></select></div>`,
+    (_, i) => `<div class="slotpick"><b>${i + 1}</b><select id="team-${i}" data-team="${i}"
+      aria-label="Cookie ${i + 1}"></select></div>`,
   );
-  return `<details id="exportmenu" ${exportOpen ? "open" : ""}><summary>Export image</summary>
-    <div class="line"><select id="exportmode" aria-label="What to export" style="flex: 1">
-      <option value="one">This cookie</option>
-      <option value="team" ${team ? "selected" : ""}>Team (up to 5 saved builds)</option>
-    </select></div>
-    ${team ? rows.join("") : ""}
-    <div class="line"><button id="exportbtn" style="flex: 1">Create image</button></div>
-  </details>`;
+  return `<div class="switch" role="group" aria-label="What to export">
+      <button class="one" data-mode="one" aria-pressed="${!team}">This cookie</button>
+      <button class="team" data-mode="team" aria-pressed="${team}">Team</button>
+    </div>
+    ${team ? rows.join("") : '<div class="dim">Exports the build on screen.</div>'}
+    <button id="exportbtn" class="${team ? "team" : "one"}">Create image</button>`;
 }
 
 // Build names are typed by the user, so they are added as text
-function fillExportMenu(names) {
-  byId("exportmenu").ontoggle = (event) => (exportOpen = event.target.open);
+function fillExportPanel(names) {
   if (state.exportMode !== "team") return;
   state.team ??= [];
   for (let i = 0; i < TEAM_SIZE; i++) {
     const select = byId("team-" + i);
-    select.add(new Option(`Cookie ${i + 1}: none`, ""));
+    select.add(new Option("Empty", ""));
     names.forEach((name) => select.add(new Option(name, name)));
     select.value = names.includes(state.team[i]) ? state.team[i] : "";
   }
   byId("exportbtn").disabled = !pickedTeam().length;
   if (!names.length) {
-    byId("exportmenu").insertAdjacentHTML("beforeend", '<div class="dim">Save a build first.</div>');
+    byId("exportbtn").insertAdjacentHTML("beforebegin", '<div class="dim">Save a build in My builds first.</div>');
   }
 }
 
