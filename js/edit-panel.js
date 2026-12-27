@@ -50,7 +50,7 @@ function substatRow(key, sub, ranges, taken) {
       <button class="grip" data-grip="${key}"
         aria-label="Move substat. Drag, or press the up and down arrows">⠿</button>
       <select data-key="${key}" aria-label="Substat">
-        ${option("", "No substat", sub.s)}${options.join("")}</select>
+        ${option("", "No Substat", sub.s)}${options.join("")}</select>
       ${range ? `<output id="${key}-out" class="${color}">${percent(sub.v)}</output>` : ""}
     </div>
     ${range ? slider(key + "-range", key, range, sub.v, statName(sub.s) + " roll") : ""}
@@ -73,13 +73,13 @@ function toppingsTab() {
   return (
     html +
     `<div class="field" style="margin: 10px 0 0">
-    <button id="copy">Copy this type to all 5 slots</button></div>`
+    <button id="copy">Copy This Type to All 5 Slots</button></div>`
   );
 }
 
 function tartTab() {
   const { t: type, v: value } = state.tart;
-  const html = `<div class="field">${icon(type)}<span>Epic tart</span></div>
+  const html = `<div class="field">${icon(type)}<span>Epic Tart</span></div>
     ${picker("tart", type)}`;
   if (!type) return html + '<p class="dim">Pick a tart type.</p>';
 
@@ -95,10 +95,10 @@ function tartTab() {
 
 function beascuitTab() {
   const { lv: level, type, el: element, subs } = state.bis;
-  const types = BEASCUIT_TYPES.map((name) => option(name.toLowerCase(), name, type));
+  const types = BEASCUIT_TYPES.map((name) => option(name.toLowerCase(), `${name} (${BEASCUIT_FLAVORS[name.toLowerCase()]})`, type));
   const elements = ELEMENTS.map((name) => option(name, name, element));
   const levels = [
-    ["none", "No beascuit"],
+    ["none", "No Beascuit"],
     ["20", "Level 20"],
     ["30", "Level 30"],
   ].map(([value, label]) => option(value, label, level));
@@ -123,13 +123,15 @@ function beascuitTab() {
   if (!element) delete ranges["Element DMG"];
 
   const [atk, hp] = BEASCUIT_LEVELS[level];
-  const title = type[0].toUpperCase() + type.slice(1);
+  const art = element ? `bis-${type}-${element.toLowerCase()}` : `bis-${type}`;
+  const tint = ELEMENT_INFO[element]?.[1] ?? "";
   return (
     html +
     `
     <div class="mains"><div>ATK<b>${atk}%</b></div>
-      <img src="img/bis-${type}.webp" alt=""><div>HP<b>${hp}%</b></div></div>
-    <div class="bname">Legendary ${element} ${title} Beascuit</div>
+      <img src="img/${art}.webp" alt=""
+        onerror="this.onerror=null;this.src='img/bis-${type}.webp'"><div>HP<b>${hp}%</b></div></div>
+    <div class="bname" style="color: ${tint}">${beascuitName(type, element)}</div>
     ${subs.map((sub, row) => substatRow(`b-${row}`, sub, ranges, [])).join("")}`
   );
 }

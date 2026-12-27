@@ -1,23 +1,14 @@
 // "Export image", for one cookie or a team: draws builds on a canvas, saves a PNG.
 const EXPORT_WIDTH = 720;
-const TEAM_SIZE = 5;
 let exportUrl = "";
 let exportName = "";
 
 // The build on screen
-const currentBuild = () => ({ ...state });
-
-// A saved build, with anything older saves are missing
-function savedBuild(name) {
-  const [tops, tart, bis, goals, note = ""] = JSON.parse(state.saved[name]);
-  bis.type ??= "charge";
-  bis.el ??= bis.subs.some((sub) => sub.s === "Element DMG") ? "Fire" : "";
-  return { name, note, tops, tart, bis, goals };
-}
+const currentBuild = () => ({ ...state, name: state.builds[state.current]?.name ?? "" });
 
 function loadPictures(names) {
   return Promise.all(
-    names.map(
+    names.filter((name) => IMAGE_DATA[name]).map(
       (name) =>
         new Promise((resolve, reject) => {
           const picture = new Image();
@@ -90,10 +81,19 @@ function paintExport(ctx, pictures, build, ends) {
   };
 
   // name and note
-  for (const line of wrap(build.name.trim() || "Untitled build", inner, 30)) {
-    text(line, edge, y, 30);
+  const face = pictures["cookies/" + cookieSlug(build.cookie ?? "")];
+  const titleX = face ? edge + 84 : edge;
+  const titleTop = y;
+  if (face) ctx.drawImage(face, edge, y, 72, (72 * face.height) / face.width);
+  for (const line of wrap(build.cookie || build.name || "Untitled Build", width - edge - titleX, 30)) {
+    text(line, titleX, y, 30);
     y += 38;
   }
+  if (build.cookie && build.name) {
+    text(build.name, titleX, y, 18, color("dim"));
+    y += 28;
+  }
+  if (face) y = Math.max(y, titleTop + (72 * face.height) / face.width);
   lineUp();
   if (build.note.trim()) {
     const lines = wrap(build.note.trim(), inner - 28, 17);
@@ -166,7 +166,7 @@ function paintExport(ctx, pictures, build, ends) {
   // set effects
   for (const [type, count] of Object.entries(countPieces(build))) {
     if (count < 2) continue;
-    text(`${shortName(type)}: ${setSize(count)}-piece set effect`, edge, y, 17, color("dim"));
+    text(`${shortName(type)}: ${setSize(count)}-Piece Set Effect`, edge, y, 17, color("dim"));
     text(`${TOPPINGS[type].stat} ${setBonus(type, count)}%`, width - edge, y, 17, color("good"), "right");
     y += 28;
   }
@@ -179,12 +179,12 @@ function paintExport(ctx, pictures, build, ends) {
     y += 16;
     heading("Beascuit");
     const [atk, hp] = BEASCUIT_LEVELS[bis.lv];
-    const picture = pictures["bis-" + bis.type];
+    const picture =
+      pictures[`bis-${bis.type}-${bis.el.toLowerCase()}`] ?? pictures["bis-" + bis.type];
     const pictureHeight = (110 * picture.height) / picture.width;
     ctx.drawImage(picture, edge, y, 110, pictureHeight);
-    const title = bis.type[0].toUpperCase() + bis.type.slice(1);
     const x = edge + 130;
-    wrap(`Legendary ${bis.el} ${title} Beascuit`, inner - 130, 20).forEach((line, i) => text(line, x, y + 16 + i * 26, 20));
+    wrap(beascuitName(bis.type, bis.el), inner - 130, 20).forEach((line, i) => text(line, x, y + 16 + i * 26, 20));
     text(`Level ${bis.lv}   ATK ${atk}%   HP ${hp}%`, x, y + 70, 18, color("good"));
     y += Math.max(pictureHeight, 100) + 10;
     const rollColors = { "c-gray": "#fff", "c-green": "#7be36a", "c-blue": color("blue"), "c-purple": color("purple"), "c-orange": "#ffa63d" };
@@ -208,6 +208,8 @@ async function showExport(builds, filename) {
   const used = builds.flatMap((build) => [
     build.tart.t ? "tart-" + build.tart.t : "star",
     "bis-" + build.bis.type,
+    `bis-${build.bis.type}-${build.bis.el.toLowerCase()}`,
+    "cookies/" + cookieSlug(build.cookie ?? ""),
     ...build.tops.filter((top) => top.t).map((top) => top.t),
   ]);
   const pictures = await loadPictures([...new Set(used)]);
@@ -245,74 +247,15 @@ async function showExport(builds, filename) {
   byId("export").showModal();
 }
 
+const safeFile = (text) => text.replace(/[^\p{L}\p{N} _-]/gu, "").trim();
+
 function exportImage() {
-  const safeName = state.name.trim().replace(/[^\p{L}\p{N} _-]/gu, "");
-  return showExport([currentBuild()], safeName || "cookie build");
+  return showExport([currentBuild()], safeFile(state.cookie) || "cookie build");
 }
 
-// The Export panel: one cookie, or a team of saved builds
-function exportPanel() {
-  const team = state.exportMode === "team";
-  const rows = Array.from(
-    { length: TEAM_SIZE },
-    (_, i) => `<div class="slotpick"><b>${i + 1}</b><select id="team-${i}" data-team="${i}"
-      aria-label="Cookie ${i + 1}"></select></div>`,
-  );
-  const chosen = chosenTeam();
-  const source = team && state.groups?.length
-    ? '<select id="teamsource" aria-label="Which team"></select>'
-    : "";
-  const list = chosen ? '<div id="teamlist" class="dim"></div>' : rows.join("");
-  return `<div class="switch" role="group" aria-label="What to export">
-      <button class="one" data-mode="one" aria-pressed="${!team}">This cookie</button>
-      <button class="team" data-mode="team" aria-pressed="${team}">Team</button>
-    </div>
-    ${source}
-    ${team ? list : '<div class="dim">Exports the build on screen.</div>'}
-    <button id="exportbtn" class="${team ? "team" : "one"}">Create image</button>`;
-}
-
-// Build names are typed by the user, so they are added as text
-function fillExportPanel(names) {
-  if (state.exportMode !== "team") return;
-  state.team ??= [];
-  const chosen = chosenTeam();
-  const source = byId("teamsource");
-  if (source) {
-    source.add(new Option("Pick builds myself", ""));
-    for (const group of state.groups) source.add(new Option(groupLabel(group), group.id));
-    source.value = chosen?.id ?? "";
-  }
-  if (chosen) {
-    byId("teamlist").textContent = pickedTeam().join(", ") || "This team has no builds yet.";
-  }
-  for (let i = 0; !chosen && i < TEAM_SIZE; i++) {
-    const select = byId("team-" + i);
-    select.add(new Option("Empty", ""));
-    names.forEach((name) => select.add(new Option(name, name)));
-    select.value = names.includes(state.team[i]) ? state.team[i] : "";
-  }
-  byId("exportbtn").disabled = !pickedTeam().length;
-  if (!names.length) {
-    byId("exportbtn").insertAdjacentHTML("beforebegin", '<div class="dim">Save a build in My builds first.</div>');
-  }
-}
-
-// The saved team picked for export, if it still exists
-const chosenTeam = () => state.groups?.find((group) => group.id === state.exportTeam);
-
-const pickedTeam = () => {
-  const chosen = chosenTeam();
-  if (chosen) return membersOf(chosen.id);
-  return (state.team ?? []).filter((name) => name && Object.hasOwn(state.saved, name));
-};
-
-function runExport() {
-  if (state.exportMode !== "team") return exportImage();
-  const names = pickedTeam();
-  const chosen = chosenTeam();
-  const filename = chosen?.name.replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "cookie team";
-  if (names.length) return showExport(names.map(savedBuild), filename);
+function exportTeam(team) {
+  const builds = team.slots.filter(Boolean).map((id) => ({ ...state.builds[id] }));
+  if (builds.length) return showExport(builds, safeFile(team.name) || "cookie team");
 }
 
 async function downloadImage() {

@@ -10,6 +10,7 @@ function moveSub(key, to) {
   const from = rowNumber(key);
   if (to === from || to < 0 || to >= list.length) return;
   list.splice(to, 0, ...list.splice(from, 1));
+  undo = null;
   render();
   // keep focus on the row that moved
   const moved = key.replace(/\d+$/, to);

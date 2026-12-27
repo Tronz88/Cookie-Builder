@@ -288,20 +288,6 @@ summary {
   flex: 1;
 }
 
-nav {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-nav button {
-  flex: 1;
-  background: #3b405c;
-  color: var(--dim);
-}
-nav button[aria-selected="true"] {
-  background: var(--edge);
-  color: var(--text);
-}
 .field {
   display: flex;
   gap: 8px;
@@ -413,28 +399,11 @@ dialog .line button {
   flex: 1;
 }
 
-/* Goals, My builds and Export buttons */
+/* Goals and Export Image */
 .tools {
   display: flex;
   gap: 6px;
   margin-top: 10px;
-}
-.tools button {
-  flex: 1;
-  border: 2px solid var(--accent);
-}
-.tool-goals {
-  --accent: var(--good);
-}
-.tool-builds {
-  --accent: var(--gold);
-}
-.tool-export {
-  --accent: var(--blue);
-}
-.tools button[aria-expanded="true"] {
-  background: var(--accent);
-  color: #14151b;
 }
 .drawer {
   display: flex;
@@ -444,20 +413,16 @@ dialog .line button {
   padding: 8px;
   background: var(--box);
   border-radius: 12px;
-  border-top: 3px solid var(--accent);
 }
 .drawer textarea {
   flex: none;
 }
-.goal,
-.card,
-.slotpick {
+.goal {
   display: flex;
   gap: 6px;
   align-items: center;
 }
-.goal label,
-.card b {
+.goal label {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -472,35 +437,6 @@ dialog .line button {
 }
 .slotpick select {
   flex: 1;
-}
-button.primary {
-  background: var(--gold);
-  color: #14151b;
-}
-.switch {
-  display: flex;
-  gap: 6px;
-}
-.switch button {
-  flex: 1;
-}
-.one {
-  --mode: var(--gold);
-}
-.team {
-  --mode: var(--purple);
-}
-.switch button {
-  border: 2px solid var(--mode);
-}
-.switch button[aria-pressed="true"],
-#exportbtn {
-  background: var(--mode);
-  color: #14151b;
-}
-#exportbtn:disabled {
-  opacity: 0.45;
-  cursor: default;
 }
 
 /* drag handle on substat rows */
@@ -539,53 +475,237 @@ dialog .x {
   width: 36px;
   height: 36px;
 }
+.tool-goals {
+  border-top: 3px solid var(--good);
+}
 #panel .drawer {
   margin-top: 0;
 }
 
-/* build groups and arranging */
-.group {
+/* cookie picker and icons */
+.cookie {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 8px;
-  border: 1px solid var(--edge);
-  border-radius: 10px;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
 }
-.group input {
+.cookie input {
   flex: 1;
 }
-.card select {
-  order: -1;
-  width: 92px;
-  font-size: 12px;
-}
-.card .grip {
-  order: -2;
-}
-.card.dragging {
-  position: relative;
-  z-index: 3;
-  background: var(--panel);
-  border-radius: 10px;
-  box-shadow: 0 6px 16px #000a;
-}
-#panel .drop {
-  outline: 3px dashed var(--gold);
-}
-
-.members {
+.face {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--box);
+  font-size: 12px;
+  color: var(--dim);
 }
-.members[hidden] {
+.face:empty {
   display: none;
 }
+.face img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 
-.group.dragging {
-  position: relative;
-  z-index: 3;
+/* screen tabs */
+[hidden] {
+  display: none !important;
+}
+
+/* which build you are editing */
+#buildhead {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  background: var(--box);
+  border-radius: 12px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+#buildhead .title {
+  flex: 1 1 180px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#notebox textarea {
+  width: 100%;
+}
+
+/* My Cookies and Teams */
+.screen-title {
+  font-size: 16px;
+  margin: 4px 0 8px;
+}
+.empty {
+  text-align: center;
+  color: var(--dim);
+  border: 2px dashed var(--line);
+  border-radius: 14px;
+  padding: 22px 14px;
+}
+.empty button {
+  display: block;
+  margin: 10px auto 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 4px;
+  font-size: 12px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.tile .face,
+.head .face {
+  width: 52px;
+  height: 52px;
+}
+.head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+}
+.item {
   background: var(--panel);
-  box-shadow: 0 6px 16px #000a;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 10px;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+.actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 8px;
+}
+.slots .tile {
+  min-height: 92px;
+  font-size: 10px;
+}
+.slots .face {
+  width: 40px;
+  height: 40px;
+}
+.slots .none {
+  border-style: dashed;
+  color: var(--dim);
+  font-size: 22px;
+}
+.wide {
+  width: 100%;
+}
+#panel-body .item,
+#panel-body .wide {
+  margin-bottom: 6px;
+}
+
+/* the chosen cookie's builds, in the header */
+.saves {
+  display: flex;
+  flex: 1 0 100%;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* ---- Buttons: the same four looks everywhere ----
+   normal = dark, .primary = gold (the main action), .danger = deletes,
+   tab bars and on/off buttons show which one is chosen */
+button {
+  min-height: 38px;
+  padding: 6px 12px;
+  background: #191b22;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+button:hover:not(:disabled) {
+  border-color: var(--edge);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button.primary {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #14151b;
+}
+button.danger {
+  color: var(--warn);
+}
+button[aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.tools {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+.tools button {
+  flex: 1;
+}
+nav {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+nav button {
+  flex: 1;
+  padding: 6px 4px;
+  color: var(--dim);
+}
+nav button[aria-selected="true"],
+nav button[aria-current="page"] {
+  background: var(--edge);
+  border-color: var(--edge);
+  color: var(--text);
+}
+/* small picture buttons keep their tighter spacing */
+.pick button,
+.slots .tile {
+  padding: 4px 2px;
+}
+.pick button[aria-pressed="true"] {
+  border: 2px solid var(--gold);
+}
+.step button,
+dialog .x,
+.grip {
+  padding: 0 9px;
 }

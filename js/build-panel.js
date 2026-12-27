@@ -1,4 +1,4 @@
-// Left side: the star, totals, goals, saved builds and compare.
+// Left side of the Build screen: the star, totals, sets and goals.
 
 // Corners of the five slots, as x,y pairs on a picture 1000 wide
 const EMPTY_SLOTS = [
@@ -64,8 +64,8 @@ function statRow(stat, total) {
   if (goal > 0) {
     note =
       missing > 0.049
-        ? `<small class="miss">need ${percent(missing)}</small>`
-        : `<small class="met">goal met</small>`;
+        ? `<small class="miss">Need ${percent(missing)}</small>`
+        : `<small class="met">Goal Met</small>`;
   }
   const value = total[stat] ? percent(total[stat]) : "—";
   return `<div class="stat"><span>${statName(stat)}</span><b>${value}${note}</b></div>`;
@@ -82,7 +82,7 @@ function drawTotals() {
     .map((stat) => {
       const missing = state.goals[stat] - total[stat];
       const short = missing > 0.049;
-      const text = short ? "need " + percent(missing) : "met";
+      const text = short ? "Need " + percent(missing) : "Met";
       return `<span class="${short ? "miss" : "met"}">${statName(stat)}: ${text}</span>`;
     })
     .join("");
@@ -92,36 +92,28 @@ function drawSets() {
   const cards = Object.entries(countPieces(state))
     .filter(([, count]) => count > 1)
     .map(
-      ([type, count]) => `<div>${shortName(type)}: ${setSize(count)}-piece set effect
+      ([type, count]) => `<div>${shortName(type)}: ${setSize(count)}-Piece Set Effect
       <b>${TOPPINGS[type].stat} ${setBonus(type, count)}%</b></div>`,
     );
-  byId("sets").innerHTML = cards.join("") || '<div class="dim">No set effect yet</div>';
+  byId("sets").innerHTML = cards.join("") || '<div class="dim">No Set Effect Yet</div>';
 }
 
-function drawCompare() {
-  const box = byId("diff");
-  if (!box) return;
-  if (!Object.hasOwn(state.saved, compareName)) {
-    box.innerHTML = "";
-    return;
-  }
-  const [tops, tart, bis] = JSON.parse(state.saved[compareName]);
-  const before = totals({ tops, tart, bis });
+// How the build on screen differs from a saved one
+function compareRows(other) {
+  const before = totals(other);
   const after = totals(state);
-
-  const rows = STATS.filter((stat) => Math.abs(after[stat] - before[stat]) > 0.049).map(
-    (stat) => {
-      const change = after[stat] - before[stat];
-      const sign = change > 0 ? "+" : "−";
-      return `<div class="stat"><span>${statName(stat)}</span>
+  const rows = STATS.filter((stat) => Math.abs(after[stat] - before[stat]) > 0.049).map((stat) => {
+    const change = after[stat] - before[stat];
+    const sign = change > 0 ? "+" : "−";
+    return `<div class="stat"><span>${statName(stat)}</span>
       <b class="${change > 0 ? "met" : "miss"}">${percent(before[stat])} → ${percent(after[stat])}
       (${sign}${percent(Math.abs(change))})</b></div>`;
-    },
-  );
-  box.innerHTML = rows.join("") || '<div class="dim">Same totals</div>';
-  if (bis.el && state.bis.el && bis.el !== state.bis.el) {
-    box.innerHTML += '<div class="dim">The two builds use different elements.</div>';
+  });
+  let html = rows.join("") || '<div class="dim">Same Totals</div>';
+  if (other.bis.el && state.bis.el && other.bis.el !== state.bis.el) {
+    html += '<div class="dim">The two builds use different elements.</div>';
   }
+  return html;
 }
 
 // Everything that changes while a slider moves
@@ -129,7 +121,7 @@ function drawBuild() {
   drawStar();
   drawTotals();
   drawSets();
-  drawCompare();
+  drawHeader();
 }
 
 function goalsPanel() {
@@ -144,57 +136,7 @@ function goalsPanel() {
   const others = STATS.filter((stat) => !chosen.includes(stat));
   return `${rows.join("")}
     <select id="addgoal" aria-label="Add a stat goal">
-      <option value="">+ Add a stat</option>
+      <option value="">+ Add a Stat</option>
       ${others.map((stat) => `<option value="${stat}">${statName(stat)}</option>`).join("")}
     </select>`;
-}
-
-function buildsPanel(names) {
-  const compare = `
-    <div class="line"><label for="cmp">Compare with</label>
-    <select id="cmp" style="flex: 1"></select></div><div id="diff"></div>`;
-  return `<input id="name" placeholder="Build name" aria-label="Build name">
-    <textarea id="note" rows="2" maxlength="500"
-      placeholder="Note (optional)" aria-label="Build note"></textarea>
-    <button id="savebtn" class="primary">Save build</button>
-    ${groupedCards(names)}${names.length ? compare : ""}`;
-}
-
-function drawGoalsAndSaves() {
-  const names = buildOrder();
-  const tabs = [
-    ["goals", "Goals"],
-    ["builds", names.length ? `My builds (${names.length})` : "My builds"],
-    ["export", "Export"],
-  ].map(
-    ([id, label]) =>
-      `<button class="tool-${id}" data-panel="${id}" aria-expanded="${openPanel === id}">${label}</button>`,
-  );
-  let body = "";
-  if (openPanel === "goals") body = goalsPanel();
-  if (openPanel === "builds") body = buildsPanel(names);
-  if (openPanel === "export") body = exportPanel();
-
-  byId("extra").innerHTML = `<div class="tools">${tabs.join("")}</div>`;
-
-  // the chosen panel shows in a pop-up window
-  const dialog = byId("panel");
-  byId("panel-title").textContent = { goals: "Stat goals", builds: "My builds", export: "Export" }[openPanel] ?? "";
-  byId("panel-body").innerHTML = body ? `<div class="drawer tool-${openPanel}">${body}</div>` : "";
-  if (body && !dialog.open) dialog.showModal();
-  if (!body && dialog.open) dialog.close();
-
-  if (openPanel === "export") fillExportPanel(names);
-  if (openPanel !== "builds") return;
-
-  // Names and notes are typed by the user, so set them as text, never as HTML
-  byId("name").value = state.name;
-  byId("note").value = state.note;
-  fillGroups(names);
-  if (names.length) {
-    byId("cmp").add(new Option("Nothing", ""));
-    names.forEach((name) => byId("cmp").add(new Option(name, name)));
-    byId("cmp").value = names.includes(compareName) ? compareName : "";
-    drawCompare();
-  }
 }

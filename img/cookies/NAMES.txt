@@ -1,0 +1,206 @@
+adventurer.webp   ->  Adventurer Cookie
+affogato.webp   ->  Affogato Cookie
+agar-agar.webp   ->  Agar Agar Cookie
+alchemist.webp   ->  Alchemist Cookie
+almond.webp   ->  Almond Cookie
+ananas-dragon.webp   ->  Ananas Dragon Cookie
+angel.webp   ->  Angel Cookie
+ash-salt.webp   ->  Ash Salt Cookie
+asphodel.webp   ->  Asphodel Cookie
+avocado.webp   ->  Avocado Cookie
+beet.webp   ->  Beet Cookie
+black-forest.webp   ->  Black Forest Cookie
+black-lemonade.webp   ->  Black Lemonade Cookie
+black-pearl.webp   ->  Black Pearl Cookie
+black-raisin.webp   ->  Black Raisin Cookie
+black-sapphire.webp   ->  Black Sapphire Cookie
+blackberry.webp   ->  Blackberry Cookie
+blueberry-pie.webp   ->  Blueberry Pie Cookie
+boucheael.webp   ->  Bouchéael Cookie
+burning-spice.webp   ->  Burning Spice Cookie
+burnt-cheese.webp   ->  Burnt Cheese Cookie
+butter-roll.webp   ->  Butter Roll Cookie
+camellia.webp   ->  Camellia Cookie
+candy-apple.webp   ->  Candy Apple Cookie
+candy-diver.webp   ->  Candy Diver Cookie
+capsaicin.webp   ->  Capsaicin Cookie
+captain-caviar.webp   ->  Captain Caviar Cookie
+caramel-arrow.webp   ->  Caramel Arrow Cookie
+caramel-choux.webp   ->  Caramel Choux Cookie
+carol.webp   ->  Carol Cookie
+carrot.webp   ->  Carrot Cookie
+charcoal.webp   ->  Charcoal Cookie
+cherry-blossom.webp   ->  Cherry Blossom Cookie
+cherry.webp   ->  Cherry Cookie
+chess-choco.webp   ->  Chess Choco Cookie
+chili-pepper.webp   ->  Chili Pepper Cookie
+choco-drizzle.webp   ->  Choco Drizzle Cookie
+clotted-cream.webp   ->  Clotted Cream Cookie
+cloud-haetae.webp   ->  Cloud Haetae Cookie
+clover.webp   ->  Clover Cookie
+cocoa.webp   ->  Cocoa Cookie
+cotton.webp   ->  Cotton Cookie
+cream-ferret.webp   ->  Cream Ferret Cookie
+cream-puff.webp   ->  Cream Puff Cookie
+cream-soda.webp   ->  Cream Soda Cookie
+cream-stew.webp   ->  Cream Stew Cookie
+cream-unicorn.webp   ->  Cream Unicorn Cookie
+creme-brulee.webp   ->  Crème Brûlée Cookie
+crimson-coral.webp   ->  Crimson Coral Cookie
+croissant.webp   ->  Croissant Cookie
+crunchy-chip.webp   ->  Crunchy Chip Cookie
+custard-iii.webp   ->  Custard Cookie III
+dark-cacao.webp   ->  Dark Cacao Cookie
+dark-cacao-dragon-lord.webp   ->  Dark Cacao Cookie (Dragon Lord)
+dark-choco.webp   ->  Dark Choco Cookie
+dark-enchantress.webp   ->  Dark Enchantress Cookie
+devil.webp   ->  Devil Cookie
+doughael.webp   ->  Doughael
+eclair.webp   ->  Eclair Cookie
+elder-faerie.webp   ->  Elder Faerie Cookie
+elphaba.webp   ->  Elphaba Cookie
+espresso.webp   ->  Espresso Cookie
+eternal-sugar.webp   ->  Eternal Sugar Cookie
+fettuccine.webp   ->  Fettuccine Cookie
+fig.webp   ->  Fig Cookie
+financier.webp   ->  Financier Cookie
+fire-spirit.webp   ->  Fire Spirit Cookie
+frilled-jellyfish.webp   ->  Frilled Jellyfish Cookie
+frost-queen.webp   ->  Frost Queen Cookie
+gingerbrave.webp   ->  GingerBrave
+glinda.webp   ->  Glinda Cookie
+golden-cheese.webp   ->  Golden Cheese Cookie
+golden-cheese-immortal.webp   ->  Golden Cheese Cookie (Immortal)
+golden-osmanthus.webp   ->  Golden Osmanthus Cookie
+grapefruit.webp   ->  Grapefruit Cookie
+green-tea-mousse.webp   ->  Green Tea Mousse Cookie
+gumball.webp   ->  Gumball Cookie
+herb.webp   ->  Herb Cookie
+hollyberry.webp   ->  Hollyberry Cookie
+hollyberry-aegis.webp   ->  Hollyberry Cookie (Aegis)
+icicle-yeti.webp   ->  Icicle Yeti Cookie
+j-hope.webp   ->  j-hope Cookie
+jagae.webp   ->  Jagae Cookie
+jax.webp   ->  Jax Cookie
+jimin.webp   ->  Jimin Cookie
+jin.webp   ->  Jin Cookie
+jung-kook.webp   ->  Jung Kook Cookie
+knight.webp   ->  Knight Cookie
+kouign-amann.webp   ->  Kouign-Amann Cookie
+kumiho.webp   ->  Kumiho Cookie
+latte.webp   ->  Latte Cookie
+lemon.webp   ->  Lemon Cookie
+licorice.webp   ->  Licorice Cookie
+lilac.webp   ->  Lilac Cookie
+lime.webp   ->  Lime Cookie
+linzer.webp   ->  Linzer Cookie
+litmus.webp   ->  Litmus Cookie
+lychee-dragon.webp   ->  Lychee Dragon Cookie
+macaron.webp   ->  Macaron Cookie
+madeleine.webp   ->  Madeleine Cookie
+mala-sauce.webp   ->  Mala Sauce Cookie
+mango.webp   ->  Mango Cookie
+manju.webp   ->  Manju Cookie
+marshmallow-bunny.webp   ->  Marshmallow Bunny Cookie
+matcha.webp   ->  Matcha Cookie
+menthol.webp   ->  Menthol Cookie
+mercurial-knight.webp   ->  Mercurial Knight Cookie
+milk.webp   ->  Milk Cookie
+milky-way.webp   ->  Milky Way Cookie
+millennial-tree.webp   ->  Millennial Tree Cookie
+mint-choco.webp   ->  Mint Choco Cookie
+mira.webp   ->  Mira Cookie
+mogra.webp   ->  Mogra Cookie
+mold-dough.webp   ->  Mold Dough Cookie
+moon-rabbit.webp   ->  Moon Rabbit Cookie
+moonlight.webp   ->  Moonlight Cookie
+mozzarella.webp   ->  Mozzarella Cookie
+muscle.webp   ->  Muscle Cookie
+mystic-flour.webp   ->  Mystic Flour Cookie
+nether-queen.webp   ->  Nether Queen Cookie
+ninja.webp   ->  Ninja Cookie
+nutmeg-tiger.webp   ->  Nutmeg Tiger Cookie
+okchun.webp   ->  Okchun Cookie
+olive.webp   ->  Olive Cookie
+onion.webp   ->  Onion Cookie
+orange.webp   ->  Orange Cookie
+oyster.webp   ->  Oyster Cookie
+pancake.webp   ->  Pancake Cookie
+parfait.webp   ->  Parfait Cookie
+pastry.webp   ->  Pastry Cookie
+pavlova.webp   ->  Pavlova Cookie
+peach-blossom.webp   ->  Peach Blossom Cookie
+peppermint.webp   ->  Peppermint Cookie
+pinecone.webp   ->  Pinecone Cookie
+pitaya-dragon.webp   ->  Pitaya Dragon Cookie
+poison-mushroom.webp   ->  Poison Mushroom Cookie
+pom-pom-dough.webp   ->  Pom Pom Dough Cookie
+pomegranate.webp   ->  Pomegranate Cookie
+pomni.webp   ->  Pomni Cookie
+povidone-iodine.webp   ->  Povidone-Iodine Cookie
+princess.webp   ->  Princess Cookie
+prophet.webp   ->  Prophet Cookie
+prune-juice.webp   ->  Prune Juice Cookie
+pudding-a-la-mode.webp   ->  Pudding à la Mode Cookie
+pulpo.webp   ->  Pulpo Cookie
+pumpkin-pie.webp   ->  Pumpkin Pie Cookie
+pure-vanilla.webp   ->  Pure Vanilla Cookie
+pure-vanilla-compassionate.webp   ->  Pure Vanilla Cookie (Compassionate)
+purple-yam.webp   ->  Purple Yam Cookie
+rajapendra-of-mortality.webp   ->  Rajapendra Cookie of Mortality
+rambutan.webp   ->  Rambutan Cookie
+raspberry.webp   ->  Raspberry Cookie
+rebel.webp   ->  Rebel Cookie
+red-osmanthus.webp   ->  Red Osmanthus Cookie
+red-velvet.webp   ->  Red Velvet Cookie
+rm.webp   ->  RM Cookie
+rockstar.webp   ->  Rockstar Cookie
+royal-margarine.webp   ->  Royal Margarine Cookie
+rumi.webp   ->  Rumi Cookie
+rye.webp   ->  Rye Cookie
+salt-cellar.webp   ->  Salt Cellar Cookie
+schwarzwalder.webp   ->  Schwarzwälder
+sea-fairy.webp   ->  Sea Fairy Cookie
+seltzer.webp   ->  Seltzer Cookie
+shadow-milk.webp   ->  Shadow Milk Cookie
+sherbet.webp   ->  Sherbet Cookie
+shining-glitter.webp   ->  Shining Glitter Cookie
+silent-salt.webp   ->  Silent Salt Cookie
+silverbell.webp   ->  Silverbell Cookie
+smoked-cheese.webp   ->  Smoked Cheese Cookie
+snapdragon.webp   ->  Snapdragon Cookie
+snow-sugar.webp   ->  Snow Sugar Cookie
+sonic.webp   ->  Sonic Cookie
+sorbet-shark.webp   ->  Sorbet Shark Cookie
+space-doughnut.webp   ->  Space Doughnut
+sparkling.webp   ->  Sparkling Cookie
+squid-ink.webp   ->  Squid Ink Cookie
+star-coral.webp   ->  Star Coral Cookie
+stardust.webp   ->  Stardust Cookie
+stormbringer.webp   ->  Stormbringer Cookie
+strawberry.webp   ->  Strawberry Cookie
+strawberry-crepe.webp   ->  Strawberry Crepe Cookie
+street-urchin.webp   ->  Street Urchin Cookie
+suga.webp   ->  SUGA Cookie
+sugar-powder.webp   ->  Sugar Powder Cookie
+sugar-swan.webp   ->  Sugar Swan Cookie
+sugarfly.webp   ->  Sugarfly Cookie
+tails.webp   ->  Tails Cookie
+tarte-tatin.webp   ->  Tarte Tatin Cookie
+tea-knight.webp   ->  Tea Knight Cookie
+tiger-lily.webp   ->  Tiger Lily Cookie
+time-shadow.webp   ->  Time Shadow Cookie
+timekeeper.webp   ->  Timekeeper Cookie
+traffic-candy.webp   ->  Traffic Candy Cookie
+twizzly-gummy.webp   ->  Twizzly Gummy Cookie
+v.webp   ->  V Cookie
+vampire.webp   ->  Vampire Cookie
+venom-dough.webp   ->  Venom Dough Cookie
+wedding-cake.webp   ->  Wedding Cake Cookie
+werewolf.webp   ->  Werewolf Cookie
+white-lily.webp   ->  White Lily Cookie
+white-lily-dawnbringer.webp   ->  White Lily Cookie (Dawnbringer)
+wildberry.webp   ->  Wildberry Cookie
+wind-archer.webp   ->  Wind Archer Cookie
+wizard.webp   ->  Wizard Cookie
+zoey.webp   ->  Zoey Cookie

@@ -14,13 +14,25 @@
         Fan-made, with game art owned by Devsisters. Epic toppings (+12) and tart,
         Legendary beascuit.
       </p>
+      <nav id="screens" aria-label="Screens"></nav>
+      <div id="screen-build">
+      <div id="buildhead"></div>
       <div id="bar" aria-label="Goal progress"></div>
       <div class="cols">
         <section class="panel" aria-label="Your build">
+          <div class="cookie">
+            <span id="cookieface"></span>
+            <input id="cookie" list="cookies" placeholder="Which cookie?" aria-label="Cookie" />
+            <datalist id="cookies"></datalist>
+          </div>
           <div class="star" id="star"></div>
           <div class="pill">Effect</div>
           <div class="effect" id="effect"></div>
           <div class="sets" id="sets"></div>
+          <details id="notebox">
+            <summary>Note</summary>
+            <textarea id="note" rows="2" maxlength="500" placeholder="Note (Optional)" aria-label="Build note"></textarea>
+          </details>
           <div id="extra"></div>
         </section>
         <section class="panel" aria-label="Customize">
@@ -28,6 +40,9 @@
           <div id="view"></div>
         </section>
       </div>
+      </div>
+      <div id="screen-cookies" hidden></div>
+      <div id="screen-teams" hidden></div>
       <div id="toast" role="status"></div>
       <dialog id="panel" aria-labelledby="panel-title">
         <header>
@@ -38,12 +53,12 @@
       </dialog>
       <dialog id="export" aria-label="Exported image">
         <header>
-          <h2>Your image</h2>
+          <h2>Your Image</h2>
           <button class="x" data-close="export" aria-label="Close">✕</button>
         </header>
         <img id="export-picture" alt="Your build as an image" />
         <div class="line">
-          <button id="download">Download image</button>
+          <button id="download" class="primary">Download Image</button>
         </div>
         <p id="export-hint" class="dim">You can also right-click or long-press the image to save it.</p>
       </dialog>
@@ -52,9 +67,12 @@
     <script src="data/substats.js"></script>
     <script src="data/beascuit.js"></script>
     <script src="data/starting-build.js"></script>
+    <script src="data/cookies.js"></script>
+    <script src="data/modes.js"></script>
     <script src="js/state.js"></script>
     <script src="js/calculate.js"></script>
-    <script src="js/groups.js"></script>
+    <script src="js/cookie.js"></script>
+    <script src="js/screens.js"></script>
     <script src="js/build-panel.js"></script>
     <script src="js/edit-panel.js"></script>
     <script src="data/images.js"></script>
