@@ -86,6 +86,10 @@ document.addEventListener("change", (event) => {
       else sub.v = Math.min(ranges[sub.s][1], Math.max(ranges[sub.s][0], sub.v));
     }
   } else if (input.id === "cmp") compareName = input.value;
+  else if (input.id === "exportmode") state.exportMode = input.value;
+  else if (input.dataset.team) {
+    state.team[input.dataset.team] = input.value;
+  }
   else if (input.id === "lv") state.bis.lv = input.value;
   else if (input.id === "btype") state.bis.type = input.value;
   else if (input.id === "bel") state.bis.el = input.value;
@@ -122,7 +126,7 @@ document.addEventListener("click", (event) => {
   const names = Object.keys(state.saved);
 
   // the export window doesn't change the build, so no redraw
-  if (button.id === "exportbtn") return exportImage();
+  if (button.id === "exportbtn") return runExport();
   if (button.id === "download") return downloadImage();
   if (button.id === "close-export") return byId("export").close();
 

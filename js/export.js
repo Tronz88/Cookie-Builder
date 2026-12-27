@@ -1,6 +1,19 @@
-// "Export image": draws the build on a canvas and saves it as a PNG.
+// "Export image", for one cookie or a team: draws builds on a canvas, saves a PNG.
 const EXPORT_WIDTH = 720;
+const TEAM_SIZE = 5;
 let exportUrl = "";
+let exportName = "";
+
+// The build on screen
+const currentBuild = () => ({ ...state });
+
+// A saved build, with anything older saves are missing
+function savedBuild(name) {
+  const [tops, tart, bis, goals, note = ""] = JSON.parse(state.saved[name]);
+  bis.type ??= "charge";
+  bis.el ??= bis.subs.some((sub) => sub.s === "Element DMG") ? "Fire" : "";
+  return { name, note, tops, tart, bis, goals };
+}
 
 function loadPictures(names) {
   return Promise.all(
@@ -16,15 +29,23 @@ function loadPictures(names) {
   ).then(Object.fromEntries);
 }
 
-// Draws everything from top to bottom and returns the height used
-function paintExport(ctx, pictures) {
+// Draws one build from top to bottom and returns the height used.
+// ends[] remembers where each section finishes, so columns can line up.
+function paintExport(ctx, pictures, build, ends) {
   const css = getComputedStyle(document.documentElement);
   const color = (name) => css.getPropertyValue("--" + name).trim();
   const width = EXPORT_WIDTH;
   const edge = 28;
   const inner = width - edge * 2;
-  const total = totals(state);
+  const total = totals(build);
   let y = edge;
+  let section = 0;
+  const lineUp = () => {
+    ends[section] = Math.max(ends[section] ?? 0, y);
+    y = ends[section++];
+  };
+  const label = (stat) =>
+    stat === "Element DMG" && build.bis.el ? build.bis.el + " DMG" : stat;
 
   const text = (words, x, top, size = 18, fill = color("text"), align = "left") => {
     ctx.font = `700 ${size}px system-ui, sans-serif`;
@@ -69,12 +90,13 @@ function paintExport(ctx, pictures) {
   };
 
   // name and note
-  for (const line of wrap(state.name.trim() || "Untitled build", inner, 30)) {
+  for (const line of wrap(build.name.trim() || "Untitled build", inner, 30)) {
     text(line, edge, y, 30);
     y += 38;
   }
-  if (state.note.trim()) {
-    const lines = wrap(state.note.trim(), inner - 28, 17);
+  lineUp();
+  if (build.note.trim()) {
+    const lines = wrap(build.note.trim(), inner - 28, 17);
     y += 6;
     box(edge, y, inner, lines.length * 24 + 20, color("box"));
     lines.forEach((line, i) => text(line, edge + 14, y + 12 + i * 24, 17));
@@ -82,27 +104,31 @@ function paintExport(ctx, pictures) {
   }
   y += 18;
 
+  lineUp();
+
   // recommended stats: only the target, without met or missed
-  const goals = STATS.filter((stat) => +state.goals[stat] > 0);
+  const goals = STATS.filter((stat) => +build.goals[stat] > 0);
   if (goals.length) {
     heading("Recommended");
     for (const stat of goals) {
-      text(statName(stat), edge, y, 18, color("dim"));
-      text(percent(+state.goals[stat]), width - edge, y, 18, color("text"), "right");
+      text(label(stat), edge, y, 18, color("dim"));
+      text(percent(+build.goals[stat]), width - edge, y, 18, color("text"), "right");
       rowLine(edge, y + 26, inner);
       y += 32;
     }
     y += 14;
   }
 
+  lineUp();
+
   // the star with its toppings
-  const tart = state.tart.t;
+  const tart = build.tart.t;
   const starWidth = 420;
   const scale = starWidth / 1000;
   const starHeight = (tart ? 1034 : 1022) * scale;
   const starX = (width - starWidth) / 2;
   ctx.drawImage(pictures[tart ? "tart-" + tart : "star"], starX, y, starWidth, starHeight);
-  state.tops.forEach((top, index) => {
+  build.tops.forEach((top, index) => {
     if (!top.t) return;
     ctx.save();
     ctx.translate(starX, y);
@@ -113,10 +139,12 @@ function paintExport(ctx, pictures) {
   });
   y += starHeight + 8;
   if (tart) {
-    const label = `${shortName(tart)} tart: ${TOPPINGS[tart].stat} ${percent(state.tart.v)}`;
+    const label = `${shortName(tart)} tart: ${TOPPINGS[tart].stat} ${percent(build.tart.v)}`;
     text(label, width / 2, y, 18, color("text"), "center");
     y += 32;
   }
+
+  lineUp();
 
   // totals in two columns
   const column = (inner - 30) / 2;
@@ -125,26 +153,28 @@ function paintExport(ctx, pictures) {
     const x = edge + 10 + side * (column + 10);
     stats.forEach((stat, i) => {
       const top = y + 14 + i * 32;
-      text(statName(stat), x, top, 17, color("dim"));
+      text(label(stat), x, top, 17, color("dim"));
       // recommended stats: orange when below the number, green when met
-      const below = +state.goals[stat] - total[stat] > 0.049;
+      const below = +build.goals[stat] - total[stat] > 0.049;
       const value = total[stat] || below ? percent(total[stat]) : "—";
-      text(value, x + column, top, 17, color(below ? "warn" : +state.goals[stat] > 0 ? "good" : "text"), "right");
+      text(value, x + column, top, 17, color(below ? "warn" : +build.goals[stat] > 0 ? "good" : "text"), "right");
       rowLine(x, top + 24, column);
     });
   });
   y += LEFT_STATS.length * 32 + 30;
 
   // set effects
-  for (const [type, count] of Object.entries(countPieces(state))) {
+  for (const [type, count] of Object.entries(countPieces(build))) {
     if (count < 2) continue;
     text(`${shortName(type)}: ${setSize(count)}-piece set effect`, edge, y, 17, color("dim"));
     text(`${TOPPINGS[type].stat} ${setBonus(type, count)}%`, width - edge, y, 17, color("good"), "right");
     y += 28;
   }
 
+  lineUp();
+
   // beascuit
-  const bis = state.bis;
+  const bis = build.bis;
   if (bis.lv !== "none") {
     y += 16;
     heading("Beascuit");
@@ -161,45 +191,111 @@ function paintExport(ctx, pictures) {
     for (const sub of bis.subs) {
       if (!sub.s) continue;
       box(edge, y, inner, 36, color("teal"));
-      text(statName(sub.s), edge + 14, y + 9, 18);
+      text(label(sub.s), edge + 14, y + 9, 18);
       text(percent(sub.v), width - edge - 14, y + 9, 18, rollColors[rollColor(sub.s, sub.v)], "right");
       y += 42;
     }
   }
 
+  lineUp();
   y += 14;
   text("Fan-made. Game art © Devsisters.", width / 2, y, 13, color("dim"), "center");
   return y + 20 + edge;
 }
 
-async function exportImage() {
-  const used = [
-    state.tart.t ? "tart-" + state.tart.t : "star",
-    "bis-" + state.bis.type,
-    ...state.tops.filter((top) => top.t).map((top) => top.t),
-  ];
+// Draws the builds side by side and shows the result
+async function showExport(builds, filename) {
+  const used = builds.flatMap((build) => [
+    build.tart.t ? "tart-" + build.tart.t : "star",
+    "bis-" + build.bis.type,
+    ...build.tops.filter((top) => top.t).map((top) => top.t),
+  ]);
   const pictures = await loadPictures([...new Set(used)]);
 
-  // first pass only measures the height, second pass draws
   const canvas = document.createElement("canvas");
-  canvas.width = EXPORT_WIDTH;
-  canvas.height = 10;
-  const height = Math.ceil(paintExport(canvas.getContext("2d"), pictures));
-  canvas.height = height;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--panel").trim();
-  ctx.fillRect(0, 0, EXPORT_WIDTH, height);
-  paintExport(ctx, pictures);
+  const ends = [];
+  const paintAll = () =>
+    builds.map((build, i) => {
+      ctx.save();
+      ctx.translate(i * EXPORT_WIDTH, 0);
+      const height = paintExport(ctx, pictures, build, ends);
+      ctx.restore();
+      return height;
+    });
 
+  // first pass only measures, second pass draws
+  canvas.width = EXPORT_WIDTH * builds.length;
+  canvas.height = 10;
+  paintAll();
+  const height = Math.ceil(Math.max(...paintAll()));
+  canvas.height = height;
+  const css = getComputedStyle(document.documentElement);
+  ctx.fillStyle = css.getPropertyValue("--panel").trim();
+  ctx.fillRect(0, 0, canvas.width, height);
+  ctx.fillStyle = css.getPropertyValue("--edge").trim();
+  for (let i = 1; i < builds.length; i++) ctx.fillRect(i * EXPORT_WIDTH - 1, 20, 2, height - 40);
+  paintAll();
+
+  exportName = filename;
   exportUrl = canvas.toDataURL("image/png");
   byId("export-picture").src = exportUrl;
   byId("export-hint").textContent = "You can also right-click or long-press the image to save it.";
+  byId("export").style.width = builds.length > 1 ? "96vw" : "";
   byId("export").showModal();
 }
 
-async function downloadImage() {
+function exportImage() {
   const safeName = state.name.trim().replace(/[^\p{L}\p{N} _-]/gu, "");
-  const filename = (safeName || "cookie build") + ".png";
+  return showExport([currentBuild()], safeName || "cookie build");
+}
+
+// The "Export image" dropdown: one cookie, or a team of saved builds
+function exportMenu() {
+  const team = state.exportMode === "team";
+  const rows = Array.from(
+    { length: TEAM_SIZE },
+    (_, i) => `<div class="line"><select id="team-${i}" data-team="${i}"
+      aria-label="Cookie ${i + 1}" style="flex: 1"></select></div>`,
+  );
+  return `<details id="exportmenu" ${exportOpen ? "open" : ""}><summary>Export image</summary>
+    <div class="line"><select id="exportmode" aria-label="What to export" style="flex: 1">
+      <option value="one">This cookie</option>
+      <option value="team" ${team ? "selected" : ""}>Team (up to 5 saved builds)</option>
+    </select></div>
+    ${team ? rows.join("") : ""}
+    <div class="line"><button id="exportbtn" style="flex: 1">Create image</button></div>
+  </details>`;
+}
+
+// Build names are typed by the user, so they are added as text
+function fillExportMenu(names) {
+  byId("exportmenu").ontoggle = (event) => (exportOpen = event.target.open);
+  if (state.exportMode !== "team") return;
+  state.team ??= [];
+  for (let i = 0; i < TEAM_SIZE; i++) {
+    const select = byId("team-" + i);
+    select.add(new Option(`Cookie ${i + 1}: none`, ""));
+    names.forEach((name) => select.add(new Option(name, name)));
+    select.value = names.includes(state.team[i]) ? state.team[i] : "";
+  }
+  byId("exportbtn").disabled = !pickedTeam().length;
+  if (!names.length) {
+    byId("exportmenu").insertAdjacentHTML("beforeend", '<div class="dim">Save a build first.</div>');
+  }
+}
+
+const pickedTeam = () =>
+  (state.team ?? []).filter((name) => name && Object.hasOwn(state.saved, name));
+
+function runExport() {
+  if (state.exportMode !== "team") return exportImage();
+  const names = pickedTeam();
+  if (names.length) return showExport(names.map(savedBuild), "cookie team");
+}
+
+async function downloadImage() {
+  const filename = exportName + ".png";
   try {
     // inside a Claude artifact, saving goes through Claude
     const downloads = await window.claude?.use?.("downloads");

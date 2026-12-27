@@ -152,13 +152,17 @@ function drawGoalsAndSaves() {
   byId("extra").innerHTML = `
     <details id="goals" ${goalsOpen ? "open" : ""}><summary>Stat goals</summary>
       <div class="goals">${goals.join("")}</div></details>
-    <div class="line"><input id="name" placeholder="Build name" aria-label="Build name">
-      <button id="savebtn">Save build</button></div>
-    <div class="line"><textarea id="note" rows="3" maxlength="500"
-      placeholder="Add a note (optional)" aria-label="Build note"></textarea></div>
-    <div class="line"><button id="exportbtn" style="flex: 1">Export image</button></div>
-    ${saves.join("")}${names.length ? compare : ""}`;
+    <details id="saves" ${savesOpen ? "open" : ""}><summary>Name, note and saved builds</summary>
+      <div class="line"><input id="name" placeholder="Build name" aria-label="Build name">
+        <button id="savebtn">Save build</button></div>
+      <div class="line"><textarea id="note" rows="3" maxlength="500"
+        placeholder="Add a note (optional)" aria-label="Build note"></textarea></div>
+      ${saves.join("")}${names.length ? compare : ""}
+    </details>
+    ${exportMenu()}`;
   byId("goals").ontoggle = (event) => (goalsOpen = event.target.open);
+  byId("saves").ontoggle = (event) => (savesOpen = event.target.open);
+  fillExportMenu(names);
 
   // Names and notes are typed by the user, so set them as text, never as HTML
   byId("name").value = state.name;

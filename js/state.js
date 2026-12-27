@@ -7,6 +7,8 @@ let state = { tab: 0, sel: 0, ...STARTING_BUILD, name: "", note: "", saved: {} }
 let undo = null; // what the Undo message would bring back
 let compareName = ""; // saved build being compared
 let goalsOpen = false;
+let savesOpen = false; // the other two dropdowns
+let exportOpen = false;
 
 try {
   Object.assign(state, JSON.parse(localStorage.getItem(STORAGE_KEY)));
