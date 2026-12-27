@@ -16,6 +16,17 @@ const TART_SLOTS = [
   [72, 375, 325, 318, 470, 510, 252, 578],
 ];
 
+// Stretches and turns the 150x221 topping picture so it fits slot p
+function slotMatrix(p) {
+  const centerX = (p[0] + p[2] + p[4] + p[6]) / 4;
+  const centerY = (p[1] + p[3] + p[5] + p[7]) / 4;
+  const a = ((p[2] - p[6]) / 150) * 1.02;
+  const b = ((p[3] - p[7]) / 150) * 1.02;
+  const c = ((p[4] - p[0]) / 221) * 1.02;
+  const d = ((p[5] - p[1]) / 221) * 1.02;
+  return [a, b, c, d, centerX - a * 75 - c * 110.5, centerY - b * 75 - d * 110.5];
+}
+
 // One clickable slot on the star
 function slotShape(top, index) {
   const p = (state.tart.t ? TART_SLOTS : EMPTY_SLOTS)[index];
@@ -25,13 +36,7 @@ function slotShape(top, index) {
 
   let inside = `<text x="${centerX}" y="${centerY + 12}">Empty</text>`;
   if (top.t) {
-    // Stretch and turn the 150x221 topping picture so it fits the slot
-    const a = ((p[2] - p[6]) / 150) * 1.02;
-    const b = ((p[3] - p[7]) / 150) * 1.02;
-    const c = ((p[4] - p[0]) / 221) * 1.02;
-    const d = ((p[5] - p[1]) / 221) * 1.02;
-    const x = centerX - a * 75 - c * 110.5;
-    const y = centerY - b * 75 - d * 110.5;
+    const [a, b, c, d, x, y] = slotMatrix(p);
     inside = `<image href="img/${top.t}.webp" width="150" height="221"
       preserveAspectRatio="none" transform="matrix(${a} ${b} ${c} ${d} ${x} ${y})"/>`;
   }
@@ -149,10 +154,15 @@ function drawGoalsAndSaves() {
       <div class="goals">${goals.join("")}</div></details>
     <div class="line"><input id="name" placeholder="Build name" aria-label="Build name">
       <button id="savebtn">Save build</button></div>
+    <div class="line"><textarea id="note" rows="3" maxlength="500"
+      placeholder="Add a note (optional)" aria-label="Build note"></textarea></div>
+    <div class="line"><button id="exportbtn" style="flex: 1">Export image</button></div>
     ${saves.join("")}${names.length ? compare : ""}`;
   byId("goals").ontoggle = (event) => (goalsOpen = event.target.open);
 
-  // Build names are typed by the user, so set them as text, never as HTML
+  // Names and notes are typed by the user, so set them as text, never as HTML
+  byId("name").value = state.name;
+  byId("note").value = state.note;
   names.forEach((name, i) => (document.querySelector(`[data-name="${i}"]`).value = name));
   if (names.length) {
     byId("cmp").add(new Option("Nothing", ""));

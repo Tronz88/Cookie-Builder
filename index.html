@@ -29,6 +29,14 @@
         </section>
       </div>
       <div id="toast" role="status"></div>
+      <dialog id="export" aria-label="Exported image">
+        <img id="export-picture" alt="Your build as an image" />
+        <div class="line">
+          <button id="download">Download image</button>
+          <button id="close-export">Close</button>
+        </div>
+        <p id="export-hint" class="dim">You can also right-click or long-press the image to save it.</p>
+      </dialog>
     </main>
     <script src="data/toppings.js"></script>
     <script src="data/substats.js"></script>
@@ -38,6 +46,8 @@
     <script src="js/calculate.js"></script>
     <script src="js/build-panel.js"></script>
     <script src="js/edit-panel.js"></script>
+    <script src="data/images.js"></script>
+    <script src="js/export.js"></script>
     <script src="js/events.js"></script>
   </body>
 </html>

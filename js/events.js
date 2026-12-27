@@ -61,6 +61,10 @@ document.addEventListener("input", (event) => {
     const output = byId(key + "-out");
     output.textContent = percent(value);
     if (key.startsWith("b")) output.className = rollColor(target.s, value);
+  } else if (input.id === "name" || input.id === "note") {
+    state[input.id] = input.value;
+    save();
+    return;
   } else if (input.dataset.goal) {
     state.goals[input.dataset.goal] = input.value === "" ? undefined : +input.value;
   } else {
@@ -95,12 +99,14 @@ document.addEventListener("change", (event) => {
 
 function saveBuild() {
   const names = Object.keys(state.saved);
-  const name = byId("name").value.trim() || "Build " + (names.length + 1);
+  const name = state.name.trim() || "Build " + (names.length + 1);
   undo =
     name in state.saved
       ? { message: `Replaced "${name}"`, saved: copyOf(state.saved) }
       : null;
-  state.saved[name] = JSON.stringify([state.tops, state.tart, state.bis, state.goals]);
+  const build = [state.tops, state.tart, state.bis, state.goals, state.note];
+  state.saved[name] = JSON.stringify(build);
+  state.name = name;
 }
 
 function deleteBuild(name) {
@@ -114,6 +120,11 @@ document.addEventListener("click", (event) => {
   if (!button) return;
   const data = button.dataset;
   const names = Object.keys(state.saved);
+
+  // the export window doesn't change the build, so no redraw
+  if (button.id === "exportbtn") return exportImage();
+  if (button.id === "download") return downloadImage();
+  if (button.id === "close-export") return byId("export").close();
 
   if (data.step) {
     const input = button.parentNode.querySelector("input");
@@ -136,9 +147,9 @@ document.addEventListener("click", (event) => {
   } else if (button.id === "savebtn") saveBuild();
   else if (data.delete) deleteBuild(names[data.delete]);
   else if (data.load) {
-    [state.tops, state.tart, state.bis, state.goals] = JSON.parse(
-      state.saved[names[data.load]],
-    );
+    const name = names[data.load];
+    const [tops, tart, bis, goals, note = ""] = JSON.parse(state.saved[name]);
+    Object.assign(state, { tops, tart, bis, goals, note, name });
   } else if (button.id === "undobtn") {
     state.saved = undo.saved;
     undo = null;

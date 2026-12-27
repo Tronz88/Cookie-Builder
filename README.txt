@@ -10,4 +10,6 @@ js/calculate.js         adds up the stats
 js/build-panel.js       star, totals, goals, saved builds, compare
 js/edit-panel.js        topping, tart and beascuit controls
 js/events.js            taps, sliders, startup
+js/export.js            draws the exported image
+data/images.js          picture copies for the export
 img/                    pictures
