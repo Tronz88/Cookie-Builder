@@ -150,12 +150,6 @@ function goalsPanel() {
 }
 
 function buildsPanel(names) {
-  const saves = names.map(
-    (name, i) => `
-    <div class="card"><b data-name="${i}"></b>
-    <button data-load="${i}">Load</button>
-    <button data-delete="${i}" aria-label="Delete">✕</button></div>`,
-  );
   const compare = `
     <div class="line"><label for="cmp">Compare with</label>
     <select id="cmp" style="flex: 1"></select></div><div id="diff"></div>`;
@@ -163,11 +157,11 @@ function buildsPanel(names) {
     <textarea id="note" rows="2" maxlength="500"
       placeholder="Note (optional)" aria-label="Build note"></textarea>
     <button id="savebtn" class="primary">Save build</button>
-    ${saves.join("")}${names.length ? compare : ""}`;
+    ${groupedCards(names)}${names.length ? compare : ""}`;
 }
 
 function drawGoalsAndSaves() {
-  const names = Object.keys(state.saved);
+  const names = buildOrder();
   const tabs = [
     ["goals", "Goals"],
     ["builds", names.length ? `My builds (${names.length})` : "My builds"],
@@ -196,7 +190,7 @@ function drawGoalsAndSaves() {
   // Names and notes are typed by the user, so set them as text, never as HTML
   byId("name").value = state.name;
   byId("note").value = state.note;
-  names.forEach((name, i) => (document.querySelector(`[data-name="${i}"]`).textContent = name));
+  fillGroups(names);
   if (names.length) {
     byId("cmp").add(new Option("Nothing", ""));
     names.forEach((name) => byId("cmp").add(new Option(name, name)));

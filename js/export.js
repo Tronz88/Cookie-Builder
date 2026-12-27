@@ -258,11 +258,17 @@ function exportPanel() {
     (_, i) => `<div class="slotpick"><b>${i + 1}</b><select id="team-${i}" data-team="${i}"
       aria-label="Cookie ${i + 1}"></select></div>`,
   );
+  const chosen = chosenTeam();
+  const source = team && state.groups?.length
+    ? '<select id="teamsource" aria-label="Which team"></select>'
+    : "";
+  const list = chosen ? '<div id="teamlist" class="dim"></div>' : rows.join("");
   return `<div class="switch" role="group" aria-label="What to export">
       <button class="one" data-mode="one" aria-pressed="${!team}">This cookie</button>
       <button class="team" data-mode="team" aria-pressed="${team}">Team</button>
     </div>
-    ${team ? rows.join("") : '<div class="dim">Exports the build on screen.</div>'}
+    ${source}
+    ${team ? list : '<div class="dim">Exports the build on screen.</div>'}
     <button id="exportbtn" class="${team ? "team" : "one"}">Create image</button>`;
 }
 
@@ -270,7 +276,17 @@ function exportPanel() {
 function fillExportPanel(names) {
   if (state.exportMode !== "team") return;
   state.team ??= [];
-  for (let i = 0; i < TEAM_SIZE; i++) {
+  const chosen = chosenTeam();
+  const source = byId("teamsource");
+  if (source) {
+    source.add(new Option("Pick builds myself", ""));
+    for (const group of state.groups) source.add(new Option(groupLabel(group), group.id));
+    source.value = chosen?.id ?? "";
+  }
+  if (chosen) {
+    byId("teamlist").textContent = pickedTeam().join(", ") || "This team has no builds yet.";
+  }
+  for (let i = 0; !chosen && i < TEAM_SIZE; i++) {
     const select = byId("team-" + i);
     select.add(new Option("Empty", ""));
     names.forEach((name) => select.add(new Option(name, name)));
@@ -282,13 +298,21 @@ function fillExportPanel(names) {
   }
 }
 
-const pickedTeam = () =>
-  (state.team ?? []).filter((name) => name && Object.hasOwn(state.saved, name));
+// The saved team picked for export, if it still exists
+const chosenTeam = () => state.groups?.find((group) => group.id === state.exportTeam);
+
+const pickedTeam = () => {
+  const chosen = chosenTeam();
+  if (chosen) return membersOf(chosen.id);
+  return (state.team ?? []).filter((name) => name && Object.hasOwn(state.saved, name));
+};
 
 function runExport() {
   if (state.exportMode !== "team") return exportImage();
   const names = pickedTeam();
-  if (names.length) return showExport(names.map(savedBuild), "cookie team");
+  const chosen = chosenTeam();
+  const filename = chosen?.name.replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "cookie team";
+  if (names.length) return showExport(names.map(savedBuild), filename);
 }
 
 async function downloadImage() {
