@@ -67,6 +67,9 @@ document.addEventListener("input", (event) => {
     state[input.id] = input.value;
     save();
     return;
+  } else if (input.dataset.gname) {
+    renameGroup(input.dataset.gname, input.value);
+    return;
   } else if (input.dataset.goal) {
     state.goals[input.dataset.goal] = input.value === "" ? "" : +input.value;
   } else {
@@ -87,7 +90,12 @@ document.addEventListener("change", (event) => {
       if (!ranges[sub.s]) Object.assign(sub, emptySub());
       else sub.v = Math.min(ranges[sub.s][1], Math.max(ranges[sub.s][0], sub.v));
     }
-  } else if (input.id === "cmp") compareName = input.value;
+  } else if (input.dataset.move) {
+    const i = input.dataset.move;
+    moveToGroup(buildOrder()[i], input.value);
+    return;
+  } else if (input.dataset.gname) return;
+  else if (input.id === "cmp") compareName = input.value;
   else if (input.id === "addgoal") {
     state.goals[input.value] = "";
     render();
@@ -113,7 +121,7 @@ function saveBuild() {
   const name = state.name.trim() || "Build " + (names.length + 1);
   undo =
     name in state.saved
-      ? { message: `Replaced "${name}"`, saved: copyOf(state.saved) }
+      ? snapshot(`Replaced "${name}"`)
       : null;
   const build = [state.tops, state.tart, state.bis, state.goals, state.note];
   state.saved[name] = JSON.stringify(build);
@@ -121,8 +129,9 @@ function saveBuild() {
 }
 
 function deleteBuild(name) {
-  undo = { message: `Deleted "${name}"`, saved: copyOf(state.saved) };
+  undo = snapshot(`Deleted "${name}"`);
   delete state.saved[name];
+  delete state.groupOf[name];
 }
 
 // Every button and star slot
@@ -130,7 +139,7 @@ document.addEventListener("click", (event) => {
   const button = event.target.closest("button, [data-slot]");
   if (!button) return;
   const data = button.dataset;
-  const names = Object.keys(state.saved);
+  const names = buildOrder();
 
   // the export window doesn't change the build, so no redraw
   if (button.id === "exportbtn") return runExport();
@@ -144,7 +153,7 @@ document.addEventListener("click", (event) => {
     return;
   }
 
-  if (data.grip) return; // dragging is handled in js/drag.js
+  if (data.grip || data.bgrip || data.ggrip) return; // dragging is handled in drag.js and groups.js
   if (data.panel) openPanel = data.panel;
   else if (data.close) openPanel = "";
   else if (data.mode) state.exportMode = data.mode;
@@ -161,6 +170,9 @@ document.addEventListener("click", (event) => {
     const type = state.tops[state.sel].t;
     state.tops.forEach((top) => (top.t = type));
   } else if (button.id === "savebtn") saveBuild();
+  else if (button.id === "addgroup") addGroup();
+  else if (data.toggle) return toggleGroup(data.toggle);
+  else if (data.delgroup) deleteGroup(data.delgroup);
   else if (data.delete) deleteBuild(names[data.delete]);
   else if (data.load) {
     const name = names[data.load];
@@ -168,7 +180,7 @@ document.addEventListener("click", (event) => {
     Object.assign(state, { tops, tart, bis, goals, note, name });
     openPanel = ""; // close, so the loaded build is visible
   } else if (button.id === "undobtn") {
-    state.saved = undo.saved;
+    restore(undo);
     undo = null;
   } else if (button.id === "dismiss") undo = null;
   render();

@@ -542,3 +542,50 @@ dialog .x {
 #panel .drawer {
   margin-top: 0;
 }
+
+/* build groups and arranging */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+.group input {
+  flex: 1;
+}
+.card select {
+  order: -1;
+  width: 92px;
+  font-size: 12px;
+}
+.card .grip {
+  order: -2;
+}
+.card.dragging {
+  position: relative;
+  z-index: 3;
+  background: var(--panel);
+  border-radius: 10px;
+  box-shadow: 0 6px 16px #000a;
+}
+#panel .drop {
+  outline: 3px dashed var(--gold);
+}
+
+.members {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.members[hidden] {
+  display: none;
+}
+
+.group.dragging {
+  position: relative;
+  z-index: 3;
+  background: var(--panel);
+  box-shadow: 0 6px 16px #000a;
+}
