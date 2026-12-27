@@ -1,6 +1,6 @@
 // The cookie picker. SAFE TO EDIT: add new cookies to the list.
-// An icon is optional: img/cookies/<file name>.webp (or .png).
-// The file names are listed in img/cookies/NAMES.txt
+// An icon is optional: a .png in img/cookie_soulstones/
+// The file names are listed in img/cookie_soulstones/NAMES.txt
 const COOKIES = [
   "Adventurer Cookie",
   "Affogato Cookie",

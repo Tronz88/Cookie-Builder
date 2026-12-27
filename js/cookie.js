@@ -9,7 +9,15 @@ const cookieSlug = (name) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-// The icon, or the cookie's initials when there is no picture
+// Icon path inside img/, like cookie_soulstones/soulstone_cloud_haetae
+// Awakened cookies, the ones with a (title), use soulprism instead.
+function cookieIcon(name) {
+  const base = name.replace(/\s*\(.*\)/, "");
+  const stone = base === name ? "soulstone" : "soulprism";
+  return `cookie_soulstones/${stone}_${cookieSlug(base).replaceAll("-", "_")}`;
+}
+
+// The soulstone, or the cookie's initials when there is no picture
 function cookieFace(name) {
   const face = document.createElement("span");
   face.className = "face";
@@ -19,10 +27,7 @@ function cookieFace(name) {
   const picture = new Image();
   picture.alt = "";
   picture.onload = () => face.replaceChildren(picture);
-  picture.onerror = () => {
-    if (picture.src.endsWith(".webp")) picture.src = `img/cookies/${slug}.png`;
-  };
-  picture.src = `img/cookies/${slug}.webp`;
+  picture.src = `img/${cookieIcon(name)}.png`;
   return face;
 }
 

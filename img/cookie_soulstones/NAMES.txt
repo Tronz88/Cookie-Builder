@@ -1,0 +1,206 @@
+soulstone_adventurer.png   ->  Adventurer Cookie
+soulstone_affogato.png   ->  Affogato Cookie
+soulstone_agar_agar.png   ->  Agar Agar Cookie
+soulstone_alchemist.png   ->  Alchemist Cookie
+soulstone_almond.png   ->  Almond Cookie
+soulstone_ananas_dragon.png   ->  Ananas Dragon Cookie
+soulstone_angel.png   ->  Angel Cookie
+soulstone_ash_salt.png   ->  Ash Salt Cookie
+soulstone_asphodel.png   ->  Asphodel Cookie
+soulstone_avocado.png   ->  Avocado Cookie
+soulstone_beet.png   ->  Beet Cookie
+soulstone_black_forest.png   ->  Black Forest Cookie
+soulstone_black_lemonade.png   ->  Black Lemonade Cookie
+soulstone_black_pearl.png   ->  Black Pearl Cookie
+soulstone_black_raisin.png   ->  Black Raisin Cookie
+soulstone_black_sapphire.png   ->  Black Sapphire Cookie
+soulstone_blackberry.png   ->  Blackberry Cookie
+soulstone_blueberry_pie.png   ->  Blueberry Pie Cookie
+soulstone_boucheael.png   ->  Bouchéael Cookie
+soulstone_burning_spice.png   ->  Burning Spice Cookie
+soulstone_burnt_cheese.png   ->  Burnt Cheese Cookie
+soulstone_butter_roll.png   ->  Butter Roll Cookie
+soulstone_camellia.png   ->  Camellia Cookie
+soulstone_candy_apple.png   ->  Candy Apple Cookie
+soulstone_candy_diver.png   ->  Candy Diver Cookie
+soulstone_capsaicin.png   ->  Capsaicin Cookie
+soulstone_captain_caviar.png   ->  Captain Caviar Cookie
+soulstone_caramel_arrow.png   ->  Caramel Arrow Cookie
+soulstone_caramel_choux.png   ->  Caramel Choux Cookie
+soulstone_carol.png   ->  Carol Cookie
+soulstone_carrot.png   ->  Carrot Cookie
+soulstone_charcoal.png   ->  Charcoal Cookie
+soulstone_cherry_blossom.png   ->  Cherry Blossom Cookie
+soulstone_cherry.png   ->  Cherry Cookie
+soulstone_chess_choco.png   ->  Chess Choco Cookie
+soulstone_chili_pepper.png   ->  Chili Pepper Cookie
+soulstone_choco_drizzle.png   ->  Choco Drizzle Cookie
+soulstone_clotted_cream.png   ->  Clotted Cream Cookie
+soulstone_cloud_haetae.png   ->  Cloud Haetae Cookie
+soulstone_clover.png   ->  Clover Cookie
+soulstone_cocoa.png   ->  Cocoa Cookie
+soulstone_cotton.png   ->  Cotton Cookie
+soulstone_cream_ferret.png   ->  Cream Ferret Cookie
+soulstone_cream_puff.png   ->  Cream Puff Cookie
+soulstone_cream_soda.png   ->  Cream Soda Cookie
+soulstone_cream_stew.png   ->  Cream Stew Cookie
+soulstone_cream_unicorn.png   ->  Cream Unicorn Cookie
+soulstone_creme_brulee.png   ->  Crème Brûlée Cookie
+soulstone_crimson_coral.png   ->  Crimson Coral Cookie
+soulstone_croissant.png   ->  Croissant Cookie
+soulstone_crunchy_chip.png   ->  Crunchy Chip Cookie
+soulstone_custard_iii.png   ->  Custard Cookie III
+soulstone_dark_cacao.png   ->  Dark Cacao Cookie
+soulprism_dark_cacao.png   ->  Dark Cacao Cookie (Dragon Lord)
+soulstone_dark_choco.png   ->  Dark Choco Cookie
+soulstone_dark_enchantress.png   ->  Dark Enchantress Cookie
+soulstone_devil.png   ->  Devil Cookie
+soulstone_doughael.png   ->  Doughael
+soulstone_eclair.png   ->  Eclair Cookie
+soulstone_elder_faerie.png   ->  Elder Faerie Cookie
+soulstone_elphaba.png   ->  Elphaba Cookie
+soulstone_espresso.png   ->  Espresso Cookie
+soulstone_eternal_sugar.png   ->  Eternal Sugar Cookie
+soulstone_fettuccine.png   ->  Fettuccine Cookie
+soulstone_fig.png   ->  Fig Cookie
+soulstone_financier.png   ->  Financier Cookie
+soulstone_fire_spirit.png   ->  Fire Spirit Cookie
+soulstone_frilled_jellyfish.png   ->  Frilled Jellyfish Cookie
+soulstone_frost_queen.png   ->  Frost Queen Cookie
+soulstone_gingerbrave.png   ->  GingerBrave
+soulstone_glinda.png   ->  Glinda Cookie
+soulstone_golden_cheese.png   ->  Golden Cheese Cookie
+soulprism_golden_cheese.png   ->  Golden Cheese Cookie (Immortal)
+soulstone_golden_osmanthus.png   ->  Golden Osmanthus Cookie
+soulstone_grapefruit.png   ->  Grapefruit Cookie
+soulstone_green_tea_mousse.png   ->  Green Tea Mousse Cookie
+soulstone_gumball.png   ->  Gumball Cookie
+soulstone_herb.png   ->  Herb Cookie
+soulstone_hollyberry.png   ->  Hollyberry Cookie
+soulprism_hollyberry.png   ->  Hollyberry Cookie (Aegis)
+soulstone_icicle_yeti.png   ->  Icicle Yeti Cookie
+soulstone_j_hope.png   ->  j-hope Cookie
+soulstone_jagae.png   ->  Jagae Cookie
+soulstone_jax.png   ->  Jax Cookie
+soulstone_jimin.png   ->  Jimin Cookie
+soulstone_jin.png   ->  Jin Cookie
+soulstone_jung_kook.png   ->  Jung Kook Cookie
+soulstone_knight.png   ->  Knight Cookie
+soulstone_kouign_amann.png   ->  Kouign-Amann Cookie
+soulstone_kumiho.png   ->  Kumiho Cookie
+soulstone_latte.png   ->  Latte Cookie
+soulstone_lemon.png   ->  Lemon Cookie
+soulstone_licorice.png   ->  Licorice Cookie
+soulstone_lilac.png   ->  Lilac Cookie
+soulstone_lime.png   ->  Lime Cookie
+soulstone_linzer.png   ->  Linzer Cookie
+soulstone_litmus.png   ->  Litmus Cookie
+soulstone_lychee_dragon.png   ->  Lychee Dragon Cookie
+soulstone_macaron.png   ->  Macaron Cookie
+soulstone_madeleine.png   ->  Madeleine Cookie
+soulstone_mala_sauce.png   ->  Mala Sauce Cookie
+soulstone_mango.png   ->  Mango Cookie
+soulstone_manju.png   ->  Manju Cookie
+soulstone_marshmallow_bunny.png   ->  Marshmallow Bunny Cookie
+soulstone_matcha.png   ->  Matcha Cookie
+soulstone_menthol.png   ->  Menthol Cookie
+soulstone_mercurial_knight.png   ->  Mercurial Knight Cookie
+soulstone_milk.png   ->  Milk Cookie
+soulstone_milky_way.png   ->  Milky Way Cookie
+soulstone_millennial_tree.png   ->  Millennial Tree Cookie
+soulstone_mint_choco.png   ->  Mint Choco Cookie
+soulstone_mira.png   ->  Mira Cookie
+soulstone_mogra.png   ->  Mogra Cookie
+soulstone_mold_dough.png   ->  Mold Dough Cookie
+soulstone_moon_rabbit.png   ->  Moon Rabbit Cookie
+soulstone_moonlight.png   ->  Moonlight Cookie
+soulstone_mozzarella.png   ->  Mozzarella Cookie
+soulstone_muscle.png   ->  Muscle Cookie
+soulstone_mystic_flour.png   ->  Mystic Flour Cookie
+soulstone_nether_queen.png   ->  Nether Queen Cookie
+soulstone_ninja.png   ->  Ninja Cookie
+soulstone_nutmeg_tiger.png   ->  Nutmeg Tiger Cookie
+soulstone_okchun.png   ->  Okchun Cookie
+soulstone_olive.png   ->  Olive Cookie
+soulstone_onion.png   ->  Onion Cookie
+soulstone_orange.png   ->  Orange Cookie
+soulstone_oyster.png   ->  Oyster Cookie
+soulstone_pancake.png   ->  Pancake Cookie
+soulstone_parfait.png   ->  Parfait Cookie
+soulstone_pastry.png   ->  Pastry Cookie
+soulstone_pavlova.png   ->  Pavlova Cookie
+soulstone_peach_blossom.png   ->  Peach Blossom Cookie
+soulstone_peppermint.png   ->  Peppermint Cookie
+soulstone_pinecone.png   ->  Pinecone Cookie
+soulstone_pitaya_dragon.png   ->  Pitaya Dragon Cookie
+soulstone_poison_mushroom.png   ->  Poison Mushroom Cookie
+soulstone_pom_pom_dough.png   ->  Pom Pom Dough Cookie
+soulstone_pomegranate.png   ->  Pomegranate Cookie
+soulstone_pomni.png   ->  Pomni Cookie
+soulstone_povidone_iodine.png   ->  Povidone-Iodine Cookie
+soulstone_princess.png   ->  Princess Cookie
+soulstone_prophet.png   ->  Prophet Cookie
+soulstone_prune_juice.png   ->  Prune Juice Cookie
+soulstone_pudding_a_la_mode.png   ->  Pudding à la Mode Cookie
+soulstone_pulpo.png   ->  Pulpo Cookie
+soulstone_pumpkin_pie.png   ->  Pumpkin Pie Cookie
+soulstone_pure_vanilla.png   ->  Pure Vanilla Cookie
+soulprism_pure_vanilla.png   ->  Pure Vanilla Cookie (Compassionate)
+soulstone_purple_yam.png   ->  Purple Yam Cookie
+soulstone_rajapendra_of_mortality.png   ->  Rajapendra Cookie of Mortality
+soulstone_rambutan.png   ->  Rambutan Cookie
+soulstone_raspberry.png   ->  Raspberry Cookie
+soulstone_rebel.png   ->  Rebel Cookie
+soulstone_red_osmanthus.png   ->  Red Osmanthus Cookie
+soulstone_red_velvet.png   ->  Red Velvet Cookie
+soulstone_rm.png   ->  RM Cookie
+soulstone_rockstar.png   ->  Rockstar Cookie
+soulstone_royal_margarine.png   ->  Royal Margarine Cookie
+soulstone_rumi.png   ->  Rumi Cookie
+soulstone_rye.png   ->  Rye Cookie
+soulstone_salt_cellar.png   ->  Salt Cellar Cookie
+soulstone_schwarzwalder.png   ->  Schwarzwälder
+soulstone_sea_fairy.png   ->  Sea Fairy Cookie
+soulstone_seltzer.png   ->  Seltzer Cookie
+soulstone_shadow_milk.png   ->  Shadow Milk Cookie
+soulstone_sherbet.png   ->  Sherbet Cookie
+soulstone_shining_glitter.png   ->  Shining Glitter Cookie
+soulstone_silent_salt.png   ->  Silent Salt Cookie
+soulstone_silverbell.png   ->  Silverbell Cookie
+soulstone_smoked_cheese.png   ->  Smoked Cheese Cookie
+soulstone_snapdragon.png   ->  Snapdragon Cookie
+soulstone_snow_sugar.png   ->  Snow Sugar Cookie
+soulstone_sonic.png   ->  Sonic Cookie
+soulstone_sorbet_shark.png   ->  Sorbet Shark Cookie
+soulstone_space_doughnut.png   ->  Space Doughnut
+soulstone_sparkling.png   ->  Sparkling Cookie
+soulstone_squid_ink.png   ->  Squid Ink Cookie
+soulstone_star_coral.png   ->  Star Coral Cookie
+soulstone_stardust.png   ->  Stardust Cookie
+soulstone_stormbringer.png   ->  Stormbringer Cookie
+soulstone_strawberry.png   ->  Strawberry Cookie
+soulstone_strawberry_crepe.png   ->  Strawberry Crepe Cookie
+soulstone_street_urchin.png   ->  Street Urchin Cookie
+soulstone_suga.png   ->  SUGA Cookie
+soulstone_sugar_powder.png   ->  Sugar Powder Cookie
+soulstone_sugar_swan.png   ->  Sugar Swan Cookie
+soulstone_sugarfly.png   ->  Sugarfly Cookie
+soulstone_tails.png   ->  Tails Cookie
+soulstone_tarte_tatin.png   ->  Tarte Tatin Cookie
+soulstone_tea_knight.png   ->  Tea Knight Cookie
+soulstone_tiger_lily.png   ->  Tiger Lily Cookie
+soulstone_time_shadow.png   ->  Time Shadow Cookie
+soulstone_timekeeper.png   ->  Timekeeper Cookie
+soulstone_traffic_candy.png   ->  Traffic Candy Cookie
+soulstone_twizzly_gummy.png   ->  Twizzly Gummy Cookie
+soulstone_v.png   ->  V Cookie
+soulstone_vampire.png   ->  Vampire Cookie
+soulstone_venom_dough.png   ->  Venom Dough Cookie
+soulstone_wedding_cake.png   ->  Wedding Cake Cookie
+soulstone_werewolf.png   ->  Werewolf Cookie
+soulstone_white_lily.png   ->  White Lily Cookie
+soulprism_white_lily.png   ->  White Lily Cookie (Dawnbringer)
+soulstone_wildberry.png   ->  Wildberry Cookie
+soulstone_wind_archer.png   ->  Wind Archer Cookie
+soulstone_wizard.png   ->  Wizard Cookie
+soulstone_zoey.png   ->  Zoey Cookie

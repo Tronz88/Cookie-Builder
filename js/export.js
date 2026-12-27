@@ -81,7 +81,7 @@ function paintExport(ctx, pictures, build, ends) {
   };
 
   // name and note
-  const face = pictures["cookies/" + cookieSlug(build.cookie ?? "")];
+  const face = pictures[cookieIcon(build.cookie ?? "")];
   const titleX = face ? edge + 84 : edge;
   const titleTop = y;
   if (face) ctx.drawImage(face, edge, y, 72, (72 * face.height) / face.width);
@@ -209,7 +209,7 @@ async function showExport(builds, filename) {
     build.tart.t ? "tart-" + build.tart.t : "star",
     "bis-" + build.bis.type,
     `bis-${build.bis.type}-${build.bis.el.toLowerCase()}`,
-    "cookies/" + cookieSlug(build.cookie ?? ""),
+    cookieIcon(build.cookie ?? ""),
     ...build.tops.filter((top) => top.t).map((top) => top.t),
   ]);
   const pictures = await loadPictures([...new Set(used)]);

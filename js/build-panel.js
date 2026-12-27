@@ -17,7 +17,7 @@ const TART_SLOTS = [
 ];
 
 // Stretches and turns the 150x221 topping picture so it fits slot p
-function slotMatrix(p) {
+function warpMatrix(p) {
   const centerX = (p[0] + p[2] + p[4] + p[6]) / 4;
   const centerY = (p[1] + p[3] + p[5] + p[7]) / 4;
   const a = ((p[2] - p[6]) / 150) * 1.02;
@@ -27,16 +27,34 @@ function slotMatrix(p) {
   return [a, b, c, d, centerX - a * 75 - c * 110.5, centerY - b * 75 - d * 110.5];
 }
 
+// Where each topping sits on a tart. Turned and resized, never warped.
+const TART_SPOTS = [[496,285,1,1.92],[719,442,73,1.92],[633,704,145,1.92],[356,705,215,1.92],[267,442,287,1.92]]; // x, y, turn, size
+function slotMatrix(p) {
+  const i = TART_SLOTS.indexOf(p);
+  if (i < 0) return warpMatrix(p); // the star without a tart
+  const [x, y, turn, size] = TART_SPOTS[i];
+  const cos = Math.cos((turn * Math.PI) / 180) * size;
+  const sin = Math.sin((turn * Math.PI) / 180) * size;
+  return [cos, sin, -sin, cos, x - cos * 75 + sin * 110.5, y - sin * 75 - cos * 110.5];
+}
+
+// The clickable outline: the middle of each side of the placed picture
+function tartCorners(p) {
+  const [a, b, c, d, x, y] = slotMatrix(p);
+  return [[75, 0], [150, 110.5], [75, 221], [0, 110.5]]
+    .flatMap(([u, v]) => [a * u + c * v + x, b * u + d * v + y]);
+}
+
 // One clickable slot on the star
 function slotShape(top, index) {
-  const p = (state.tart.t ? TART_SLOTS : EMPTY_SLOTS)[index];
+  const p = state.tart.t ? tartCorners(TART_SLOTS[index]) : EMPTY_SLOTS[index];
   const points = [0, 2, 4, 6].map((i) => p[i] + "," + p[i + 1]).join(" ");
   const centerX = (p[0] + p[2] + p[4] + p[6]) / 4;
   const centerY = (p[1] + p[3] + p[5] + p[7]) / 4;
 
   let inside = `<text x="${centerX}" y="${centerY + 12}">Empty</text>`;
   if (top.t) {
-    const [a, b, c, d, x, y] = slotMatrix(p);
+    const [a, b, c, d, x, y] = slotMatrix((state.tart.t ? TART_SLOTS : EMPTY_SLOTS)[index]);
     inside = `<image href="img/${top.t}.webp" width="150" height="221"
       preserveAspectRatio="none" transform="matrix(${a} ${b} ${c} ${d} ${x} ${y})"/>`;
   }
