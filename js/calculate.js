@@ -19,7 +19,32 @@ const STATS = [...LEFT_STATS, ...RIGHT_STATS];
 
 // Differences this small come from decimal rounding, so they don't count
 const ROUNDING_SLACK = 0.049;
-const isShort = (goal, value) => goal - value > ROUNDING_SLACK;
+
+// The optional minimum and maximum a build wants for one stat. 0 means not set.
+class StatGoal {
+  constructor(build, stat) {
+    this.min = +build.goals[stat] || 0;
+    this.max = +build.maxGoals?.[stat] || 0;
+  }
+
+  get isSet() {
+    return this.min > 0 || this.max > 0;
+  }
+
+  // "12%", "Max 15%" or "12% to 15%"
+  get range() {
+    if (!this.max) return percent(this.min);
+    return this.min ? `${percent(this.min)} to ${percent(this.max)}` : "Max " + percent(this.max);
+  }
+
+  // met says if the value is fine, text says why in a few words
+  check(value) {
+    if (this.max && this.min > this.max) return { met: false, text: "Max is below Min" };
+    if (this.min - value > ROUNDING_SLACK) return { met: false, text: "Need " + percent(this.min - value) };
+    if (this.max && value - this.max > ROUNDING_SLACK) return { met: false, text: "Over by " + percent(value - this.max) };
+    return { met: true, text: "Met" };
+  }
+}
 
 // How many pieces of each type, counting the tart
 function countPieces(build) {

@@ -110,12 +110,12 @@ function paintExport(ctx, pictures, build, ends) {
   lineUp();
 
   // recommended stats: only the target, without met or missed
-  const goals = STATS.filter((stat) => +build.goals[stat] > 0);
+  const goals = STATS.filter((stat) => new StatGoal(build, stat).isSet);
   if (goals.length) {
     heading("Recommended");
     for (const stat of goals) {
       text(label(stat), edge, y, 18, color("dim"));
-      text(percent(+build.goals[stat]), width - edge, y, 18, color("text"), "right");
+      text(new StatGoal(build, stat).range, width - edge, y, 18, color("text"), "right");
       rowLine(edge, y + 26, inner);
       y += 32;
     }
@@ -157,10 +157,11 @@ function paintExport(ctx, pictures, build, ends) {
     stats.forEach((stat, i) => {
       const top = y + 14 + i * 32;
       text(label(stat), x, top, 17, color("dim"));
-      // recommended stats: orange when below the number, green when met
-      const below = isShort(+build.goals[stat], total[stat]);
-      const value = total[stat] || below ? percent(total[stat]) : "—";
-      text(value, x + column, top, 17, color(below ? "warn" : +build.goals[stat] > 0 ? "good" : "text"), "right");
+      // recommended stats: orange when outside the range, green when met
+      const goal = new StatGoal(build, stat);
+      const missed = goal.isSet && !goal.check(total[stat]).met;
+      const value = total[stat] || missed ? percent(total[stat]) : "—";
+      text(value, x + column, top, 17, color(missed ? "warn" : goal.isSet ? "good" : "text"), "right");
       rowLine(x, top + 24, column);
     });
   });

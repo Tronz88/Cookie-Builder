@@ -3,6 +3,7 @@
 const SCREENS = [["build", "Build"], ["cookies", "My Cookies"], ["teams", "Teams"]];
 let nameFor = "new"; // what the name pop-up is for: "new" or a build id
 let picking = null; // { team, slot, cookie, change }
+let cookieSearch = ""; // what is typed in the My Cookies search box
 
 // Makes an element: make("button", { class: "x", onclick }, "Text")
 function make(tag, props = {}, ...children) {
@@ -73,22 +74,44 @@ function cookieTile(cookie, onTap, ...extra) {
 }
 
 /* ---- My Cookies ---- */
+// A search box and grid of cookie tiles. Typing only hides tiles,
+// so the box keeps focus because nothing is redrawn.
+function searchableGrid(cookies, toTile) {
+  const tiles = cookies.map(toTile);
+  const none = make("div", { class: "empty" }, "No cookie matches that name.");
+  const input = make("input", {
+    type: "search", class: "wide search", value: cookieSearch,
+    placeholder: "Search your cookies", "aria-label": "Search your cookies",
+  });
+  const filter = () => {
+    cookieSearch = input.value;
+    // same rule as the cookie picker: capitals, accents and "cookie" don't matter
+    const wanted = cookieSlug(cookieSearch);
+    tiles.forEach((tile, i) => (tile.hidden = !cookieSlug(cookieLabel(cookies[i])).includes(wanted)));
+    none.hidden = tiles.some((tile) => !tile.hidden);
+  };
+  input.oninput = filter;
+  filter();
+  return [input, make("div", { class: "grid" }, tiles), none];
+}
+
 function drawCookies() {
   const box = byId("screen-cookies");
   if (state.openCookie !== null && !buildsFor(state.openCookie).length) state.openCookie = null;
 
   if (state.openCookie === null) {
-    const tiles = savedCookies().map((cookie) => {
+    const cookies = savedCookies();
+    const toTile = (cookie) => {
       const count = buildsFor(cookie).length;
       return cookieTile(cookie, () => (state.openCookie = cookie),
         make("small", { class: "dim" }, `${count} build${count > 1 ? "s" : ""}`));
-    });
+    };
     box.replaceChildren(
       make("h2", { class: "screen-title" }, "My Cookies"),
-      tiles.length
-        ? make("div", { class: "grid" }, tiles)
-        : empty("No saved builds yet. Make one on the Build screen, then press Save.",
-            "Go to Build", () => (state.screen = "build")),
+      ...(cookies.length
+        ? searchableGrid(cookies, toTile)
+        : [empty("No saved builds yet. Make one on the Build screen, then press Save.",
+            "Go to Build", () => (state.screen = "build"))]),
     );
     return;
   }

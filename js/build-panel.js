@@ -76,14 +76,11 @@ function drawStar() {
 }
 
 function statRow(stat, total) {
-  const goal = +state.goals[stat];
-  const missing = goal - total[stat];
+  const goal = new StatGoal(state, stat);
   let note = "";
-  if (goal > 0) {
-    note =
-      isShort(goal, total[stat])
-        ? `<small class="miss">Need ${percent(missing)}</small>`
-        : `<small class="met">Goal Met</small>`;
+  if (goal.isSet) {
+    const { met, text } = goal.check(total[stat]);
+    note = `<small class="${met ? "met" : "miss"}">${met ? "Goal Met" : text}</small>`;
   }
   const value = total[stat] ? percent(total[stat]) : "—";
   return `<div class="stat"><span>${statName(stat)}</span><b>${value}${note}</b></div>`;
@@ -96,14 +93,12 @@ function drawTotals() {
   byId("effect").innerHTML = column(LEFT_STATS) + column(RIGHT_STATS);
 
   // the goals bar at the top
-  byId("bar").innerHTML = STATS.filter((stat) => +state.goals[stat] > 0)
-    .map((stat) => {
-      const missing = state.goals[stat] - total[stat];
-      const short = isShort(state.goals[stat], total[stat]);
-      const text = short ? "Need " + percent(missing) : "Met";
-      return `<span class="${short ? "miss" : "met"}">${statName(stat)}: ${text}</span>`;
-    })
-    .join("");
+  byId("bar").innerHTML = STATS.map((stat) => {
+    const goal = new StatGoal(state, stat);
+    if (!goal.isSet) return "";
+    const { met, text } = goal.check(total[stat]);
+    return `<span class="${met ? "met" : "miss"}">${statName(stat)}: ${text}</span>`;
+  }).join("");
 }
 
 function drawSets() {
@@ -148,7 +143,9 @@ function goalsPanel() {
     const i = STATS.indexOf(stat);
     return `<div class="goal"><label for="g-${i}">${statName(stat)}</label>
       <input type="number" min="0" step="0.1" id="g-${i}" data-goal="${stat}"
-        value="${state.goals[stat]}" placeholder="0"><span>%</span>
+        value="${state.goals[stat]}" placeholder="Min"><span>%</span>
+      <input type="number" min="0" step="0.1" data-maxgoal="${stat}" aria-label="${statName(stat)} maximum"
+        value="${state.maxGoals[stat] ?? ""}" placeholder="Max"><span>%</span>
       <button data-removegoal="${stat}" aria-label="Remove ${statName(stat)} goal">✕</button></div>`;
   });
   const others = STATS.filter((stat) => !chosen.includes(stat));

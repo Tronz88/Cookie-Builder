@@ -1,7 +1,7 @@
 // The build on screen, your saved builds and teams, and saving them in this browser.
 // Short names inside a build: t = topping type, s = stat, v = value,
 // res = Resonant, lv = beascuit level, el = element.
-// state.builds = { id: { name, cookie, note, tops, tart, bis, goals } }
+// state.builds = { id: { name, cookie, note, tops, tart, bis, goals, maxGoals } }
 // state.teams  = [{ id, name, mode, slots: [build id or null, x5] }]
 // A team only points at builds, so one build can be in many teams.
 const STORAGE_KEY = "crk-builder-v2";
@@ -25,6 +25,7 @@ function repair(build) {
     bis.subs.filter((sub) => sub.s === "Element DMG").forEach((sub) => Object.assign(sub, { s: "", v: 0 }));
   }
   while (bis.subs.length < 4) bis.subs.push({ s: "", v: 0 });
+  build.maxGoals ??= {};
   build.note ??= "";
   build.cookie ??= "";
   return build;
@@ -62,6 +63,8 @@ try {
 } catch (error) {
   // Nothing usable saved yet, so keep the starting build.
 }
+// saved builds need the same fill-ins, or they look changed when opened
+Object.values(state.builds).forEach(repair);
 
 function save() {
   try {
@@ -82,7 +85,7 @@ function statName(stat, element = state.bis.el) {
 }
 
 // Builds and teams
-const BUILD_PARTS = ["tops", "tart", "bis", "goals", "note", "cookie"];
+const BUILD_PARTS = ["tops", "tart", "bis", "goals", "maxGoals", "note", "cookie"];
 const partsOf = (build) => structuredClone(Object.fromEntries(BUILD_PARTS.map((key) => [key, build[key]])));
 const isChanged = () => {
   const saved = state.builds[state.current];

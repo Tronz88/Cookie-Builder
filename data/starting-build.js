@@ -16,4 +16,5 @@ const STARTING_BUILD = {
   tart: { t: "rasp", v: 9.6 },
   bis: { lv: "30", subs: [makeSubstat("ATK", 4.5), makeSubstat("Cooldown", 3.5), makeSubstat("Element DMG", 9)] },
   goals: { ATK: 60, Cooldown: 12 },
+  maxGoals: {},
 };

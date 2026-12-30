@@ -62,7 +62,7 @@ function pieceFor(key) {
 // While dragging a slider or typing a goal
 document.addEventListener("input", (event) => {
   const input = event.target;
-  if (input.type === "range" || input.id === "note" || input.dataset.goal) forgetUndo();
+  if (input.type === "range" || input.id === "note" || input.dataset.goal || input.dataset.maxgoal) forgetUndo();
   if (input.type === "range") {
     const key = input.dataset.key;
     const value = +input.value;
@@ -78,6 +78,10 @@ document.addEventListener("input", (event) => {
     return;
   } else if (input.dataset.goal) {
     state.goals[input.dataset.goal] = input.value === "" ? "" : +input.value;
+  } else if (input.dataset.maxgoal) {
+    // an empty box removes the maximum, so an untouched build stays "Saved"
+    if (input.value === "") delete state.maxGoals[input.dataset.maxgoal];
+    else state.maxGoals[input.dataset.maxgoal] = +input.value;
   } else {
     return;
   }
@@ -155,6 +159,7 @@ const CLICKS = {
   removegoal: ({ removegoal }) => {
     store.forget();
     delete state.goals[removegoal];
+    delete state.maxGoals[removegoal];
   },
   copy: () => {
     store.forget();
