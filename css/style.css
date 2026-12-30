@@ -430,14 +430,6 @@ dialog .line button {
 .goal input {
   width: 80px;
 }
-.slotpick b {
-  width: 22px;
-  text-align: center;
-  color: var(--purple);
-}
-.slotpick select {
-  flex: 1;
-}
 
 /* drag handle on substat rows */
 .grip {

@@ -6,15 +6,18 @@ let exportName = "";
 // The build on screen
 const currentBuild = () => ({ ...state, name: state.builds[state.current]?.name ?? "" });
 
+// Loads pictures from img/. Soulstones are .png, everything else is .webp.
+// Not every cookie or element has one, so a missing picture is just left out.
+// The page must be served from a website, or the browser blocks saving the image.
 function loadPictures(names) {
   return Promise.all(
-    names.filter((name) => IMAGE_DATA[name]).map(
+    names.map(
       (name) =>
-        new Promise((resolve, reject) => {
+        new Promise((resolve) => {
           const picture = new Image();
           picture.onload = () => resolve([name, picture]);
-          picture.onerror = () => reject(new Error("Missing picture: " + name));
-          picture.src = IMAGE_DATA[name];
+          picture.onerror = () => resolve([name, undefined]);
+          picture.src = `img/${name}.${name.startsWith("cookie_soulstones/") ? "png" : "webp"}`;
         }),
     ),
   ).then(Object.fromEntries);
