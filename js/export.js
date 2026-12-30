@@ -6,7 +6,7 @@ let exportName = "";
 // The build on screen
 const currentBuild = () => ({ ...state, name: state.builds[state.current]?.name ?? "" });
 
-// Loads pictures from img/. Soulstones are .png, everything else is .webp.
+// Loads pictures from img/. Soulstones and treasures are .png, gear is .webp.
 // Not every cookie or element has one, so a missing picture is just left out.
 // The page must be served from a website, or the browser blocks saving the image.
 function loadPictures(names) {
@@ -17,11 +17,32 @@ function loadPictures(names) {
           const picture = new Image();
           picture.onload = () => resolve([name, picture]);
           picture.onerror = () => resolve([name, undefined]);
-          const isStone = name.startsWith("cookie_soulstones/");
-          picture.src = isStone ? `img/${name}.png` : `img/gear/${name}.webp`;
+          const isPng = /^(cookie_soulstones|treasures)\//.test(name);
+          picture.src = isPng ? `img/${name}.png` : `img/gear/${name}.webp`;
         }),
     ),
   ).then(Object.fromEntries);
+}
+
+// splits long text into lines that fit
+function wrapText(ctx, words, maxWidth, size) {
+  ctx.font = `700 ${size}px system-ui, sans-serif`;
+  return words.split("\n").flatMap((paragraph) => {
+    const lines = [""];
+    for (const piece of paragraph.split(/(\s+)/)) {
+      let line = lines[lines.length - 1] + piece;
+      if (ctx.measureText(line).width <= maxWidth) lines[lines.length - 1] = line;
+      else {
+        line = piece.trimStart();
+        lines.push("");
+        for (const letter of line) {
+          if (ctx.measureText(lines[lines.length - 1] + letter).width > maxWidth) lines.push("");
+          lines[lines.length - 1] += letter;
+        }
+      }
+    }
+    return lines.filter((line, i) => line || i === 0);
+  });
 }
 
 // Draws one build from top to bottom and returns the height used.
@@ -54,26 +75,7 @@ function paintExport(ctx, pictures, build, ends) {
     ctx.roundRect(x, top, w, h, 14);
     ctx.fill();
   };
-  // splits long text into lines that fit
-  const wrap = (words, maxWidth, size) => {
-    ctx.font = `700 ${size}px system-ui, sans-serif`;
-    return words.split("\n").flatMap((paragraph) => {
-      const lines = [""];
-      for (const piece of paragraph.split(/(\s+)/)) {
-        let line = lines[lines.length - 1] + piece;
-        if (ctx.measureText(line).width <= maxWidth) lines[lines.length - 1] = line;
-        else {
-          line = piece.trimStart();
-          lines.push("");
-          for (const letter of line) {
-            if (ctx.measureText(lines[lines.length - 1] + letter).width > maxWidth) lines.push("");
-            lines[lines.length - 1] += letter;
-          }
-        }
-      }
-      return lines.filter((line, i) => line || i === 0);
-    });
-  };
+  const wrap = (words, maxWidth, size) => wrapText(ctx, words, maxWidth, size);
   const heading = (words) => {
     text(words, edge, y, 20, color("gold"));
     y += 32;
@@ -207,9 +209,40 @@ function paintExport(ctx, pictures, build, ends) {
   return y + 20 + edge;
 }
 
+const EXTRAS_HEIGHT = 190;
+
+// One row under a team: the leader, then the treasures, as icons with names
+function paintExtras(ctx, pictures, extras, width, top, color) {
+  const column = Math.min(200, (width - 56) / extras.length);
+  const start = (width - column * extras.length) / 2;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  extras.forEach(({ title, name, picture, isLeader }, i) => {
+    const center = start + column * (i + 0.5);
+    const write = (words, y, size, fill) => {
+      ctx.font = `700 ${size}px system-ui, sans-serif`;
+      ctx.fillStyle = fill;
+      ctx.fillText(words, center, y);
+    };
+    write(title, top, 15, color(isLeader ? "gold" : "dim"));
+    ctx.fillStyle = color("box");
+    ctx.beginPath();
+    ctx.roundRect(center - 42, top + 24, 84, 84, 14);
+    ctx.fill();
+    const image = pictures[picture];
+    if (image) {
+      // fit inside the box without stretching
+      const scale = 76 / Math.max(image.width, image.height);
+      const [w, h] = [image.width * scale, image.height * scale];
+      ctx.drawImage(image, center - w / 2, top + 66 - h / 2, w, h);
+    } else write(initials(cookieSlug(name)), top + 54, 24, color("dim"));
+    wrapText(ctx, name, column - 12, 15).forEach((line, row) => write(line, top + 116 + row * 19, 15, color("text")));
+  });
+}
+
 // Draws the builds side by side and shows the result
-// notes are extra lines under the builds, used for team leader and treasures
-async function showExport(builds, filename, notes = []) {
+// extras are the team leader and treasures, drawn under the builds
+async function showExport(builds, filename, extras = []) {
   const used = builds.flatMap((build) => [
     build.tart.t ? "tart-" + build.tart.t : "star",
     "bis-" + build.bis.type,
@@ -217,6 +250,7 @@ async function showExport(builds, filename, notes = []) {
     cookieIcon(build.cookie ?? ""),
     ...build.tops.filter((top) => top.t).map((top) => top.t),
   ]);
+  used.push(...extras.map((extra) => extra.picture));
   const pictures = await loadPictures([...new Set(used)]);
 
   const canvas = document.createElement("canvas");
@@ -236,7 +270,7 @@ async function showExport(builds, filename, notes = []) {
   canvas.height = 10;
   paintAll();
   const height = Math.ceil(Math.max(...paintAll()));
-  const total = height + (notes.length ? notes.length * 32 + 24 : 0);
+  const total = height + (extras.length ? EXTRAS_HEIGHT : 0);
   canvas.height = total;
   const css = getComputedStyle(document.documentElement);
   ctx.fillStyle = css.getPropertyValue("--panel").trim();
@@ -245,10 +279,8 @@ async function showExport(builds, filename, notes = []) {
   for (let i = 1; i < builds.length; i++) ctx.fillRect(i * EXPORT_WIDTH - 1, 20, 2, height - 40);
   paintAll();
 
-  ctx.font = "700 20px system-ui, sans-serif";
-  ctx.fillStyle = css.getPropertyValue("--gold").trim();
-  ctx.textAlign = "center";
-  notes.forEach((line, i) => ctx.fillText(line, canvas.width / 2, height + i * 32, canvas.width - 56));
+  const color = (name) => css.getPropertyValue("--" + name).trim();
+  if (extras.length) paintExtras(ctx, pictures, extras, canvas.width, height, color);
 
   exportName = filename;
   exportUrl = canvas.toDataURL("image/png");
@@ -274,11 +306,12 @@ function exportTeam(team) {
   const builds = team.slots.filter(Boolean).map((id) => ({ ...state.builds[id] }));
   const rules = new Team(team);
   const leader = rules.leader(state.builds);
-  const notes = [
-    ...(leader ? ["Team Leader: " + leader] : []),
-    ...rules.treasures.filter(Boolean).map((name) => "Treasure: " + name),
+  const extras = [
+    ...(leader ? [{ title: "Team Leader", name: leader, picture: cookieIcon(leader), isLeader: true }] : []),
+    ...rules.treasures.filter(Boolean).map((name) =>
+      ({ title: "Treasure", name, picture: "treasures/" + treasureSlug(name) })),
   ];
-  if (builds.length) return showExport(builds, safeFile(team.name) || "cookie team", notes);
+  if (builds.length) return showExport(builds, safeFile(team.name) || "cookie team", extras);
 }
 
 // Downloads whatever is at url. Used for images and share files.

@@ -17,12 +17,15 @@ function cookieIcon(name) {
   return `cookie_soulstones/${stone}_${cookieSlug(base).replaceAll("-", "_")}`;
 }
 
+const initials = (slug) =>
+  slug.split(/[-_]/).slice(0, 2).map((word) => word[0].toUpperCase()).join("");
+
 // A picture, or the name's initials when there is no picture
 function iconFace(slug, src) {
   const face = document.createElement("span");
   face.className = "face";
   if (!slug) return face;
-  face.textContent = slug.split(/[-_]/).slice(0, 2).map((word) => word[0].toUpperCase()).join("");
+  face.textContent = initials(slug);
   const picture = new Image();
   picture.alt = "";
   picture.onload = () => face.replaceChildren(picture);
