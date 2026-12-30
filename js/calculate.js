@@ -41,31 +41,17 @@ function setBonus(type, count) {
 function totals(build) {
   const total = {};
   STATS.forEach((stat) => (total[stat] = 0));
-  const add = (stat, value) => {
-    if (stat) total[stat] += +value;
-  };
 
-  // toppings
-  for (const top of build.tops) {
-    if (!top.t) continue;
-    add(TOPPINGS[top.t].stat, TOPPINGS[top.t].main);
-    top.subs.forEach((sub) => add(sub.s, sub.v));
-  }
+  const gear = [
+    ...build.tops.map((top) => new Topping(top)),
+    new Tart(build.tart),
+    new Beascuit(build.bis),
+  ];
+  gear.forEach((piece) => piece.addStatsTo(total));
 
-  // tart
-  if (build.tart.t) add(TOPPINGS[build.tart.t].stat, build.tart.v);
-
-  // set bonuses
+  // set bonuses come from matching pieces, not from any one piece
   for (const [type, count] of Object.entries(countPieces(build))) {
-    add(TOPPINGS[type].stat, setBonus(type, count));
-  }
-
-  // beascuit
-  if (build.bis.lv !== "none") {
-    const [atk, hp] = BEASCUIT_LEVELS[build.bis.lv];
-    add("ATK", atk);
-    add("HP", hp);
-    build.bis.subs.forEach((sub) => add(sub.s, sub.v));
+    total[TOPPINGS[type].stat] += setBonus(type, count);
   }
   return total;
 }

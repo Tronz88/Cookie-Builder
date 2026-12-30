@@ -150,11 +150,11 @@ function switchCookie(typed) {
 }
 
 function deleteBuild(id) {
-  const used = state.teams.filter((team) => team.slots.includes(id)).length;
+  const used = state.teams.filter((team) => new Team(team).has(id)).length;
   const teams = used ? ` and removed it from ${used} team${used > 1 ? "s" : ""}` : "";
   undo = snapshot(`Deleted "${state.builds[id].name}"${teams}`);
   delete state.builds[id];
   state.order = state.order.filter((other) => other !== id);
-  state.teams.forEach((team) => (team.slots = team.slots.map((slot) => (slot === id ? null : slot))));
+  state.teams.forEach((team) => new Team(team).removeBuild(id));
   if (state.current === id) state.current = "";
 }

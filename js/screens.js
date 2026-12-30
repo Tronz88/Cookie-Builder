@@ -107,7 +107,7 @@ function drawCookies() {
   const cookie = state.openCookie;
   const items = buildsFor(cookie).map((id) => {
     const build = state.builds[id];
-    const teams = state.teams.filter((team) => team.slots.includes(id)).map((team) => team.name || "Unnamed Team");
+    const teams = state.teams.filter((team) => new Team(team).has(id)).map((team) => team.name || "Unnamed Team");
     const diff = make("div");
     if (compareId === id) {
       diff.innerHTML = '<div class="dim">From this saved build to the one on the Build screen:</div>' + compareRows(build);
@@ -180,7 +180,7 @@ function teamCard(team, position, total) {
   const mode = make("select", { "aria-label": "Game mode" },
     ["", ...GAME_MODES].map((m) => make("option", { value: m, selected: m === team.mode }, m || "No Game Mode")));
   mode.onchange = () => { team.mode = state.teamMode = mode.value; undo = null; render(); };
-  const count = team.slots.filter(Boolean).length;
+  const count = new Team(team).count;
   return make("div", { class: "item" },
     make("div", { class: "team-top" }, name, mode),
     make("div", { class: "slots" }, slots),
@@ -246,12 +246,13 @@ function slotPanel() {
   const team = state.teams.find((other) => other.id === picking.team);
   const { slot } = picking;
   const build = state.builds[team.slots[slot]];
+  const rules = new Team(team);
   const done = () => (openPanel = "");
 
   if (build && !picking.change) {
     const swap = (to) => () => {
       undo = null;
-      [team.slots[slot], team.slots[to]] = [team.slots[to], team.slots[slot]];
+      rules.swap(slot, to);
       done();
     };
     return make("div", {},
@@ -260,14 +261,13 @@ function slotPanel() {
       action("Change Cookie or Build", () => (picking.change = true), { class: "wide" }),
       slot > 0 ? action("Move Left", swap(slot - 1), { class: "wide" }) : "",
       slot < TEAM_SIZE - 1 ? action("Move Right", swap(slot + 1), { class: "wide" }) : "",
-      action("Remove From Team", () => { undo = snapshot("Removed from team"); team.slots[slot] = null; done(); }, { class: "wide danger" }),
+      action("Remove From Team", () => { undo = snapshot("Removed from team"); rules.remove(slot); done(); }, { class: "wide danger" }),
     );
   }
 
-  const place = (id) => { undo = null; team.slots[slot] = id; done(); };
+  const place = (id) => { undo = null; rules.place(slot, id); done(); };
   if (picking.cookie === null) {
-    // a cookie can only be in a team once
-    const taken = team.slots.filter((id, i) => id && i !== slot).map((id) => state.builds[id].cookie);
+    const taken = rules.cookiesOutside(slot, state.builds);
     const cookies = savedCookies().filter((cookie) => !cookie || !taken.includes(cookie));
     if (!cookies.length) {
       return empty("No cookies to add. Save a build for another cookie first.", "Make a Build",
