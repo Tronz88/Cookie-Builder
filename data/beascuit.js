@@ -1,6 +1,6 @@
-//Legendary Beascuit
+// BEASCUIT SUBSTAT RANGES: [lowest, highest]
 const BEASCUIT_RANGES = {
-  // substat ranges: [lowest, highest],
+  // legendary beascuit
   ATK: [3, 7.5],
   DEF: [5, 7.5],
   HP: [3, 15],
@@ -15,14 +15,13 @@ const BEASCUIT_RANGES = {
   "Element DMG": [8, 15],
 };
 const BEASCUIT_LEVELS = {
-  // main stats per level: [ATK, HP]. Leave "none" alone.
+  // main stats per level: [ATK, HP]
   none: [0, 0],
   20: [20, 25],
   30: [30, 35],
 };
-/* Where each color starts, as a position in the range (0 = lowest, 1 = max).
-   0.25 means a quarter of the way up. Orange is always the exact max. */
-const COLOR_START = { green: 0.25, blue: 0.5, purple: 0.9 };
+
+const COLOR_START = { white: 0, green: 0.5, blue: 0.75, purple: 0.9, orange: 0.99 };
 
 /* In-game names: "Legendary <prefix> <flavor> Beascuit".
    The flavor comes from the cookie type, the prefix from the element. */

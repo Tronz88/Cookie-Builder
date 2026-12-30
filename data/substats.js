@@ -1,8 +1,6 @@
-// All numbers are percentages. Keep quotes, commas and brackets as they are.
-
-/* ---- TOPPING SUBSTAT RANGES: [lowest, highest] ---- SAFE TO EDIT */
+// TOPPING SUBSTAT RANGES: [lowest, highest]
 const TOPPING_RANGES = {
-  // regular Epic
+  // epic toppings
   ATK: [1, 3],
   DEF: [1, 3],
   HP: [1, 3],

@@ -4,7 +4,7 @@ function option(value, label, selected, disabled) {
     ${disabled ? "disabled" : ""}>${label}</option>`;
 }
 
-const icon = (type) => (type ? `<img class="icon" src="img/${type}.webp" alt="">` : "");
+const icon = (type) => (type ? `<img class="icon" src="img/gear/${type}.webp" alt="">` : "");
 
 // A slider with − and + buttons
 function slider(id, key, range, value, label) {
@@ -30,8 +30,8 @@ function picker(kind, selected) {
 // Beascuit number color, based on how high the roll is
 function rollColor(stat, value) {
   const [low, high] = BEASCUIT_RANGES[stat];
-  const position = (value - low) / (high - low);
-  if (value >= high - 0.1 - 1e-9) return "c-orange"; // max, or 0.1 under it
+  const position = (value - low) / (high - low) + 1e-9; // allows for decimal rounding
+  if (position >= COLOR_START.orange) return "c-orange";
   if (position >= COLOR_START.purple) return "c-purple";
   if (position >= COLOR_START.blue) return "c-blue";
   if (position >= COLOR_START.green) return "c-green";
@@ -115,7 +115,7 @@ function beascuitTab() {
     return (
       html +
       `<div class="mains"><span></span>
-      <img src="img/bis-base.webp" alt=""><span></span></div>`
+      <img src="img/gear/bis-base.webp" alt=""><span></span></div>`
     );
   }
 
@@ -127,8 +127,8 @@ function beascuitTab() {
     html +
     `
     <div class="mains"><div>ATK<b>${atk}%</b></div>
-      <img src="img/${art}.webp" alt=""
-        onerror="this.onerror=null;this.src='img/bis-${type}.webp'"><div>HP<b>${hp}%</b></div></div>
+      <img src="img/gear/${art}.webp" alt=""
+        onerror="this.onerror=null;this.src='img/gear/bis-${type}.webp'"><div>HP<b>${hp}%</b></div></div>
     <div class="bname" style="color: ${tint}">${beascuitName(type, element)}</div>
     ${subs.map((sub, row) => substatRow(`b-${row}`, sub, piece, [])).join("")}`
   );

@@ -17,7 +17,8 @@ function loadPictures(names) {
           const picture = new Image();
           picture.onload = () => resolve([name, picture]);
           picture.onerror = () => resolve([name, undefined]);
-          picture.src = `img/${name}.${name.startsWith("cookie_soulstones/") ? "png" : "webp"}`;
+          const isStone = name.startsWith("cookie_soulstones/");
+          picture.src = isStone ? `img/${name}.png` : `img/gear/${name}.webp`;
         }),
     ),
   ).then(Object.fromEntries);

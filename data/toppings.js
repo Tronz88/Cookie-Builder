@@ -1,4 +1,3 @@
-// Toppings and tarts. All numbers are percentages.
 // main = main stat at +12
 // setBonus = bonus for 2, 3, 5 and 6 matching pieces
 // tartRoll = lowest and highest tart roll

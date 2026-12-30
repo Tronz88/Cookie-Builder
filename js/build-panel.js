@@ -55,7 +55,7 @@ function slotShape(top, index) {
   let inside = `<text x="${centerX}" y="${centerY + 12}">Empty</text>`;
   if (top.t) {
     const [a, b, c, d, x, y] = slotMatrix((state.tart.t ? TART_SLOTS : EMPTY_SLOTS)[index]);
-    inside = `<image href="img/${top.t}.webp" width="150" height="221"
+    inside = `<image href="img/gear/${top.t}.webp" width="150" height="221"
       preserveAspectRatio="none" transform="matrix(${a} ${b} ${c} ${d} ${x} ${y})"/>`;
   }
 
@@ -71,7 +71,7 @@ function drawStar() {
   const picture = tart ? "tart-" + tart : "star";
   const height = tart ? 1034 : 1022;
   byId("star").innerHTML = `
-    <img src="img/${picture}.webp" alt="" style="aspect-ratio: 1000 / ${height}">
+    <img src="img/gear/${picture}.webp" alt="" style="aspect-ratio: 1000 / ${height}">
     <svg viewBox="0 0 1000 ${height}">${state.tops.map(slotShape).join("")}</svg>`;
 }
 
