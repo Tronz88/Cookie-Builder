@@ -277,19 +277,32 @@ function slotPanel() {
   );
 }
 
+// Every pop-up has a title() and a body(), so drawPanel treats them all the same
+const PANELS = {
+  goals: {
+    title: () => "Stat Goals",
+    body: () => {
+      const box = make("div", { class: "drawer tool-goals" });
+      box.innerHTML = goalsPanel();
+      return box;
+    },
+  },
+  name: {
+    title: () => (state.builds[nameFor] ? "Rename Build" : "Save Build"),
+    body: namePanel,
+  },
+  slot: {
+    title: () => `Slot ${picking.slot + 1}`,
+    body: slotPanel,
+  },
+};
+
 function drawPanel() {
-  const titles = {
-    goals: "Stat Goals",
-    name: state.builds[nameFor] ? "Rename Build" : "Save Build",
-    slot: picking && `Slot ${picking.slot + 1}`,
-  };
-  const dialog = byId("panel");
-  byId("panel-title").textContent = titles[openPanel] ?? "";
-  if (openPanel === "goals") byId("panel-body").innerHTML = `<div class="drawer tool-goals">${goalsPanel()}</div>`;
-  else if (openPanel === "name") byId("panel-body").replaceChildren(namePanel());
-  else if (openPanel === "slot") byId("panel-body").replaceChildren(slotPanel());
-  else byId("panel-body").replaceChildren();
+  const panel = PANELS[openPanel];
+  byId("panel-title").textContent = panel ? panel.title() : "";
+  byId("panel-body").replaceChildren(...(panel ? [panel.body()] : []));
   // a choice inside the pop-up may have just closed it
+  const dialog = byId("panel");
   if (openPanel && !dialog.open) dialog.showModal();
   if (!openPanel && dialog.open) dialog.close();
 }

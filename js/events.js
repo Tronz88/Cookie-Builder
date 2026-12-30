@@ -1,5 +1,10 @@
 // Taps, sliders and startup.
-const TABS = ["Toppings", "Tarts", "Beascuits"];
+// Every tab has a name and a render() that returns its HTML
+const TABS = [
+  { name: "Toppings", render: toppingsTab },
+  { name: "Tarts", render: tartTab },
+  { name: "Beascuits", render: beascuitTab },
+];
 
 function drawUndo() {
   // the message has to sit inside an open pop-up, or it can't be tapped
@@ -24,10 +29,10 @@ function render() {
   repair(state);
   drawScreens();
   byId("tabs").innerHTML = TABS.map(
-    (name, i) =>
+    ({ name }, i) =>
       `<button role="tab" id="tab${i}" data-tab="${i}" aria-selected="${state.tab === i}">${name}</button>`,
   ).join("");
-  byId("view").innerHTML = [toppingsTab, tartTab, beascuitTab][state.tab]();
+  byId("view").innerHTML = TABS[state.tab].render();
   drawCookie();
   drawBuild();
   byId("note").value = state.note;
@@ -106,44 +111,70 @@ document.addEventListener("change", (event) => {
   render();
 });
 
-// Buttons on the Build screen. Buttons made in js/screens.js have their own onclick.
+// What each button on the Build screen does, found by its id or its data- name.
+// Return false when the page doesn't need to be redrawn.
+const CLICKS = {
+  exportbtn: () => {
+    exportImage();
+    return false;
+  },
+  download: () => {
+    downloadImage();
+    return false;
+  },
+  close: ({ close }) => {
+    if (close !== "export") return void (openPanel = "");
+    byId("export").close(); // doesn't change the build
+    return false;
+  },
+  // the - and + buttons beside a slider
+  step: ({ step }, button) => {
+    const input = button.parentNode.querySelector("input");
+    input.value = (+input.value + step * 0.1).toFixed(1);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    return false;
+  },
+  panel: ({ panel }) => {
+    openPanel = panel;
+  },
+  tab: ({ tab }) => {
+    state.tab = +tab;
+  },
+  slot: ({ slot }) => {
+    state.tab = 0;
+    state.sel = +slot;
+  },
+  pick: ({ pick, type }) => {
+    store.forget();
+    if (pick === "topping") state.tops[state.sel].t = type;
+    else {
+      state.tart.t = type;
+      if (type) state.tart.v = TOPPINGS[type].tartRoll[1];
+    }
+  },
+  removegoal: ({ removegoal }) => {
+    store.forget();
+    delete state.goals[removegoal];
+  },
+  copy: () => {
+    store.forget();
+    const type = state.tops[state.sel].t;
+    state.tops.forEach((top) => (top.t = type));
+  },
+  undobtn: () => store.undo(),
+  dismiss: () => store.forget(),
+};
+
+// Buttons made in js/screens.js have their own onclick, so they are skipped here.
+// Dragging the grip is handled in js/drag.js.
 document.addEventListener("click", (event) => {
   const button = event.target.closest("button, [data-slot]");
   if (!button || button.onclick || button.form) return;
-  const data = button.dataset;
-
-  // the export window doesn't change the build, so no redraw
-  if (button.id === "exportbtn") return exportImage();
-  if (button.id === "download") return downloadImage();
-  if (data.close === "export") return byId("export").close();
-
-  if (data.step) {
-    const input = button.parentNode.querySelector("input");
-    input.value = (+input.value + data.step * 0.1).toFixed(1);
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-    return;
-  }
-
-  if (data.grip) return; // dragging is handled in js/drag.js
-  if (data.removegoal || data.pick || button.id === "copy") store.forget();
-  if (data.panel) openPanel = data.panel;
-  else if (data.close) openPanel = "";
-  else if (data.removegoal) delete state.goals[data.removegoal];
-  else if (data.tab) state.tab = +data.tab;
-  else if (data.slot) {
-    state.tab = 0;
-    state.sel = +data.slot;
-  } else if (data.pick === "topping") state.tops[state.sel].t = data.type;
-  else if (data.pick === "tart") {
-    state.tart.t = data.type;
-    if (data.type) state.tart.v = TOPPINGS[data.type].tartRoll[1];
-  } else if (button.id === "copy") {
-    const type = state.tops[state.sel].t;
-    state.tops.forEach((top) => (top.t = type));
-  } else if (button.id === "undobtn") store.undo();
-  else if (button.id === "dismiss") store.forget();
-  else return;
-  render();
+  const name = Object.hasOwn(CLICKS, button.id)
+    ? button.id
+    : Object.keys(CLICKS).find((key) => key in button.dataset);
+  if (!name) return;
+  if (CLICKS[name](button.dataset, button) !== false) render();
 });
 
 // The Esc key closes a pop-up without a click, so catch that too
