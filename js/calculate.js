@@ -17,6 +17,10 @@ const RIGHT_STATS = [
 ];
 const STATS = [...LEFT_STATS, ...RIGHT_STATS];
 
+// Differences this small come from decimal rounding, so they don't count
+const ROUNDING_SLACK = 0.049;
+const isShort = (goal, value) => goal - value > ROUNDING_SLACK;
+
 // How many pieces of each type, counting the tart
 function countPieces(build) {
   const counts = {};

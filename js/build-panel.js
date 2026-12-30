@@ -81,7 +81,7 @@ function statRow(stat, total) {
   let note = "";
   if (goal > 0) {
     note =
-      missing > 0.049
+      isShort(goal, total[stat])
         ? `<small class="miss">Need ${percent(missing)}</small>`
         : `<small class="met">Goal Met</small>`;
   }
@@ -99,7 +99,7 @@ function drawTotals() {
   byId("bar").innerHTML = STATS.filter((stat) => +state.goals[stat] > 0)
     .map((stat) => {
       const missing = state.goals[stat] - total[stat];
-      const short = missing > 0.049;
+      const short = isShort(state.goals[stat], total[stat]);
       const text = short ? "Need " + percent(missing) : "Met";
       return `<span class="${short ? "miss" : "met"}">${statName(stat)}: ${text}</span>`;
     })
@@ -120,7 +120,7 @@ function drawSets() {
 function compareRows(other) {
   const before = totals(other);
   const after = totals(state);
-  const rows = STATS.filter((stat) => Math.abs(after[stat] - before[stat]) > 0.049).map((stat) => {
+  const rows = STATS.filter((stat) => Math.abs(after[stat] - before[stat]) > ROUNDING_SLACK).map((stat) => {
     const change = after[stat] - before[stat];
     const sign = change > 0 ? "+" : "−";
     return `<div class="stat"><span>${statName(stat)}</span>

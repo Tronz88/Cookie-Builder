@@ -77,8 +77,8 @@ const byId = (id) => document.getElementById(id);
 const percent = (number) => +number.toFixed(1) + "%";
 const shortName = (key) => TOPPINGS[key].name.split(" ").slice(1).join(" ");
 
-function statName(stat) {
-  const element = state.bis.el;
+// Uses the element of the build on screen, unless you give another one
+function statName(stat, element = state.bis.el) {
   return stat === "Element DMG" && element ? element + " DMG" : stat;
 }
 

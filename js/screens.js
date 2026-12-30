@@ -61,6 +61,17 @@ function drawHeader() {
   );
 }
 
+/* ---- Cookie tiles, used by My Cookies and the team pop-up ---- */
+// Every cookie you have a saved build for, listed once, A to Z
+const savedCookies = () => [...new Set(state.order.map((id) => state.builds[id].cookie))].sort();
+
+// A square with the cookie's picture and name. Anything extra goes under the name.
+function cookieTile(cookie, onTap, ...extra) {
+  const tile = action("", onTap, { class: "tile" });
+  tile.append(cookieFace(cookie || "?"), cookieLabel(cookie), ...extra);
+  return tile;
+}
+
 /* ---- My Cookies ---- */
 function startBuild(cookie) {
   undo = isChanged() ? snapshot("Started a new build") : null;
@@ -78,14 +89,9 @@ function drawCookies() {
   if (state.openCookie !== null && !buildsFor(state.openCookie).length) state.openCookie = null;
 
   if (state.openCookie === null) {
-    const cookies = [...new Set(state.order.map((id) => state.builds[id].cookie))].sort();
-    const tiles = cookies.map((cookie) => {
+    const tiles = savedCookies().map((cookie) => {
       const count = buildsFor(cookie).length;
-      return action("", () => (state.openCookie = cookie), { class: "tile" });
-    });
-    tiles.forEach((tile, i) => {
-      const count = buildsFor(cookies[i]).length;
-      tile.append(cookieFace(cookies[i] || "?"), cookieLabel(cookies[i]),
+      return cookieTile(cookie, () => (state.openCookie = cookie),
         make("small", { class: "dim" }, `${count} build${count > 1 ? "s" : ""}`));
     });
     box.replaceChildren(
@@ -262,22 +268,17 @@ function slotPanel() {
   if (picking.cookie === null) {
     // a cookie can only be in a team once
     const taken = team.slots.filter((id, i) => id && i !== slot).map((id) => state.builds[id].cookie);
-    const cookies = [...new Set(state.order.map((id) => state.builds[id].cookie))]
-      .filter((cookie) => !cookie || !taken.includes(cookie))
-      .sort();
+    const cookies = savedCookies().filter((cookie) => !cookie || !taken.includes(cookie));
     if (!cookies.length) {
       return empty("No cookies to add. Save a build for another cookie first.", "Make a Build",
         () => { done(); startBuild(""); });
     }
-    const tiles = cookies.map((cookie) => {
-      const tile = action("", () => {
+    const tiles = cookies.map((cookie) =>
+      cookieTile(cookie, () => {
         const builds = buildsFor(cookie);
         if (builds.length === 1) place(builds[0]);
         else picking.cookie = cookie;
-      }, { class: "tile" });
-      tile.append(cookieFace(cookie || "?"), cookieLabel(cookie));
-      return tile;
-    });
+      }));
     return make("div", {}, make("div", { class: "dim" }, "Choose a cookie."), make("div", { class: "grid" }, tiles));
   }
 

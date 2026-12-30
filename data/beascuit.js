@@ -1,8 +1,6 @@
-// All numbers are percentages. Keep quotes, commas and brackets as they are.
-
-/* ---- LEGENDARY BEASCUIT ---- SAFE TO EDIT */
+//Legendary Beascuit
 const BEASCUIT_RANGES = {
-  // substat ranges: [lowest, highest]
+  // substat ranges: [lowest, highest],
   ATK: [3, 7.5],
   DEF: [5, 7.5],
   HP: [3, 15],

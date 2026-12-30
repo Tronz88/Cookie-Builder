@@ -38,8 +38,7 @@ function paintExport(ctx, pictures, build, ends) {
     ends[section] = Math.max(ends[section] ?? 0, y);
     y = ends[section++];
   };
-  const label = (stat) =>
-    stat === "Element DMG" && build.bis.el ? build.bis.el + " DMG" : stat;
+  const label = (stat) => statName(stat, build.bis.el);
 
   const text = (words, x, top, size = 18, fill = color("text"), align = "left") => {
     ctx.font = `700 ${size}px system-ui, sans-serif`;
@@ -158,7 +157,7 @@ function paintExport(ctx, pictures, build, ends) {
       const top = y + 14 + i * 32;
       text(label(stat), x, top, 17, color("dim"));
       // recommended stats: orange when below the number, green when met
-      const below = +build.goals[stat] - total[stat] > 0.049;
+      const below = isShort(+build.goals[stat], total[stat]);
       const value = total[stat] || below ? percent(total[stat]) : "—";
       text(value, x + column, top, 17, color(below ? "warn" : +build.goals[stat] > 0 ? "good" : "text"), "right");
       rowLine(x, top + 24, column);
