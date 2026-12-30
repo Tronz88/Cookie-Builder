@@ -17,19 +17,25 @@ function cookieIcon(name) {
   return `cookie_soulstones/${stone}_${cookieSlug(base).replaceAll("-", "_")}`;
 }
 
-// The soulstone, or the cookie's initials when there is no picture
-function cookieFace(name) {
+// A picture, or the name's initials when there is no picture
+function iconFace(slug, src) {
   const face = document.createElement("span");
   face.className = "face";
-  const slug = cookieSlug(name || "");
   if (!slug) return face;
-  face.textContent = slug.split("-").slice(0, 2).map((word) => word[0].toUpperCase()).join("");
+  face.textContent = slug.split(/[-_]/).slice(0, 2).map((word) => word[0].toUpperCase()).join("");
   const picture = new Image();
   picture.alt = "";
   picture.onload = () => face.replaceChildren(picture);
-  picture.src = `img/${cookieIcon(name)}.png`;
+  picture.src = src;
   return face;
 }
+
+const cookieFace = (name) => iconFace(cookieSlug(name || ""), `img/${cookieIcon(name || "")}.png`);
+
+// File names in img/treasures/: "Great Sage's Gem" -> great_sages_gem.png
+const treasureSlug = (name) =>
+  name.toLowerCase().replace(/'/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+const treasureFace = (name) => iconFace(treasureSlug(name), `img/treasures/${treasureSlug(name)}.png`);
 
 function drawCookie() {
   byId("cookie").value = state.cookie;

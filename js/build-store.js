@@ -144,15 +144,17 @@ class BuildStore {
   }
 
   // Returns the new team, or null when the same one is already there
-  #addTeam({ name, mode, slots }, ids) {
+  #addTeam({ name, mode, slots, leader, treasures }, ids) {
     const data = this.#data;
     const filled = slots.map((slot) => (slot === null ? null : ids[slot]));
     const inMode = data.teams.filter((team) => team.mode === mode);
     const exists = inMode.some(
-      (team) => baseName(team.name) === baseName(name) && team.slots.join() === filled.join(),
+      (team) => baseName(team.name) === baseName(name) && team.slots.join() === filled.join()
+        && new Team(team).leader(data.builds) === leader
+        && new Team(team).treasures.filter(Boolean).join() === treasures.filter(Boolean).join(),
     );
     if (exists) return null;
-    const team = { id: newId("t"), name: freeName(name, inMode.map((other) => other.name)), mode, slots: filled };
+    const team = { id: newId("t"), name: freeName(name, inMode.map((other) => other.name)), mode, slots: filled, leader, treasures };
     data.teams.push(team);
     return team;
   }

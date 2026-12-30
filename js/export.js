@@ -208,7 +208,8 @@ function paintExport(ctx, pictures, build, ends) {
 }
 
 // Draws the builds side by side and shows the result
-async function showExport(builds, filename) {
+// notes are extra lines under the builds, used for team leader and treasures
+async function showExport(builds, filename, notes = []) {
   const used = builds.flatMap((build) => [
     build.tart.t ? "tart-" + build.tart.t : "star",
     "bis-" + build.bis.type,
@@ -235,13 +236,19 @@ async function showExport(builds, filename) {
   canvas.height = 10;
   paintAll();
   const height = Math.ceil(Math.max(...paintAll()));
-  canvas.height = height;
+  const total = height + (notes.length ? notes.length * 32 + 24 : 0);
+  canvas.height = total;
   const css = getComputedStyle(document.documentElement);
   ctx.fillStyle = css.getPropertyValue("--panel").trim();
-  ctx.fillRect(0, 0, canvas.width, height);
+  ctx.fillRect(0, 0, canvas.width, total);
   ctx.fillStyle = css.getPropertyValue("--edge").trim();
   for (let i = 1; i < builds.length; i++) ctx.fillRect(i * EXPORT_WIDTH - 1, 20, 2, height - 40);
   paintAll();
+
+  ctx.font = "700 20px system-ui, sans-serif";
+  ctx.fillStyle = css.getPropertyValue("--gold").trim();
+  ctx.textAlign = "center";
+  notes.forEach((line, i) => ctx.fillText(line, canvas.width / 2, height + i * 32, canvas.width - 56));
 
   exportName = filename;
   exportUrl = canvas.toDataURL("image/png");
@@ -265,7 +272,13 @@ function exportBuild(id) {
 
 function exportTeam(team) {
   const builds = team.slots.filter(Boolean).map((id) => ({ ...state.builds[id] }));
-  if (builds.length) return showExport(builds, safeFile(team.name) || "cookie team");
+  const rules = new Team(team);
+  const leader = rules.leader(state.builds);
+  const notes = [
+    ...(leader ? ["Team Leader: " + leader] : []),
+    ...rules.treasures.filter(Boolean).map((name) => "Treasure: " + name),
+  ];
+  if (builds.length) return showExport(builds, safeFile(team.name) || "cookie team", notes);
 }
 
 // Downloads whatever is at url. Used for images and share files.

@@ -53,7 +53,15 @@ function cleanTeam(team, builds) {
   // a cookie can only be in a team once
   const cookies = used.map((slot) => builds[slot].cookie).filter(Boolean);
   need(new Set(cookies).size === cookies.length);
-  return { name: cleanText(team.name, 40), mode: team.mode, slots: [...team.slots] };
+  // leader and treasures are optional, so older files still import
+  const leader = team.leader ?? "";
+  need(leader === "" || (TEAM_LEADERS.includes(leader) && cookies.includes(leader)));
+  const treasures = team.treasures ?? [];
+  need(Array.isArray(treasures) && treasures.length <= TREASURE_SLOTS);
+  need(treasures.every((name) => name === "" || ALL_TREASURES.includes(name)));
+  const picked = treasures.filter(Boolean);
+  need(new Set(picked).size === picked.length);
+  return { name: cleanText(team.name, 40), mode: team.mode, slots: [...team.slots], leader, treasures: [...treasures] };
 }
 
 // Turns the text of a file into { type, builds, team }, or throws
@@ -91,7 +99,11 @@ function shareTeam(team) {
   const ids = team.slots.filter(Boolean);
   saveShareFile(["team", team.name], {
     type: "team",
-    team: { name: team.name, mode: team.mode, slots: team.slots.map((id) => (id ? ids.indexOf(id) : null)) },
+    team: {
+      name: team.name, mode: team.mode,
+      leader: new Team(team).leader(state.builds), treasures: new Team(team).treasures,
+      slots: team.slots.map((id) => (id ? ids.indexOf(id) : null)),
+    },
     builds: ids.map(sharedBuild),
   });
 }

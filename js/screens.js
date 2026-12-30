@@ -4,6 +4,7 @@ const SCREENS = [["build", "Build"], ["cookies", "My Cookies"], ["teams", "Teams
 let nameFor = "new"; // what the name pop-up is for: "new" or a build id
 let picking = null; // { team, slot, cookie, change }
 let cookieSearch = ""; // what is typed in the My Cookies search box
+let choosing = null; // what the icon picker is for: { title, names, value, taken, face, pick }
 
 // Makes an element: make("button", { class: "x", onclick }, "Text")
 function make(tag, props = {}, ...children) {
@@ -78,17 +79,19 @@ const importButton = () => make("button", { type: "button", class: "wide import"
 /* ---- My Cookies ---- */
 // A search box and grid of cookie tiles. Typing only hides tiles,
 // so the box keeps focus because nothing is redrawn.
-function searchableGrid(cookies, toTile) {
+function searchableGrid(cookies, toTile, {
+  placeholder = "Search your cookies", text = cookieSearch, remember = (typed) => (cookieSearch = typed),
+} = {}) {
   const tiles = cookies.map(toTile);
-  const none = make("div", { class: "empty" }, "No cookie matches that name.");
+  const none = make("div", { class: "empty" }, "Nothing matches that name.");
   const input = make("input", {
-    type: "search", class: "wide search", value: cookieSearch,
-    placeholder: "Search your cookies", "aria-label": "Search your cookies",
+    type: "search", class: "wide search", value: text,
+    placeholder, "aria-label": placeholder,
   });
   const filter = () => {
-    cookieSearch = input.value;
+    remember(input.value);
     // same rule as the cookie picker: capitals, accents and "cookie" don't matter
-    const wanted = cookieSlug(cookieSearch);
+    const wanted = cookieSlug(input.value);
     tiles.forEach((tile, i) => (tile.hidden = !cookieSlug(cookieLabel(cookies[i])).includes(wanted)));
     none.hidden = tiles.some((tile) => !tile.hidden);
   };
@@ -178,11 +181,66 @@ function moveTeam(team, step) {
   [state.teams[a], state.teams[b]] = [state.teams[b], state.teams[a]];
 }
 
+// The icons beside the game mode: the team leader, then the treasures
+function teamIcons(team) {
+  const rules = new Team(team);
+  const icon = (label, face, choice) =>
+    action("", () => {
+      choosing = choice;
+      openPanel = "choose";
+    }, { class: face ? "icon" : "icon none", title: label, "aria-label": label });
+  const withFace = (button, face) => (face && button.append(face), button);
+
+  const choices = rules.leaderChoices(state.builds);
+  const leader = rules.leader(state.builds);
+  const leaderLabel = leader ? `${leader} is the team leader` : "Choose a team leader";
+  const leaderFace = leader && cookieFace(leader);
+  // hidden when no cookie in this team can lead
+  const leaderIcon = choices.length
+    ? withFace(icon(leaderLabel, leaderFace, {
+        title: "Team Leader", names: choices, value: leader, taken: [], face: cookieFace,
+        pick: (cookie) => rules.setLeader(cookie),
+      }), leaderFace)
+    : null;
+
+  const chosen = rules.treasures;
+  const treasureIcons = chosen.map((name, i) => {
+    const face = name ? treasureFace(name) : "+";
+    return withFace(icon(name || `Choose treasure ${i + 1}`, name, {
+      title: `Treasure ${i + 1}`, names: ALL_TREASURES, value: name, taken: chosen, face: treasureFace,
+      pick: (picked) => rules.setTreasure(i, picked),
+    }), face);
+  });
+  return make("div", { class: "team-icons" }, leaderIcon, treasureIcons);
+}
+
+// The picker behind those icons. Leader and treasures only differ in what they pass in.
+function choosePanel() {
+  const { names, value, taken, face, pick } = choosing;
+  const choose = (name) => () => {
+    pick(name);
+    store.forget();
+    openPanel = "";
+  };
+  const toTile = (name) => {
+    const tile = action("", choose(name), {
+      class: "tile", "aria-pressed": String(name === value),
+      disabled: name !== value && taken.includes(name), // no treasure twice
+    });
+    tile.append(face(name), name);
+    return tile;
+  };
+  return make("div", {},
+    value ? action("Remove", choose(""), { class: "wide danger" }) : null,
+    searchableGrid(names, toTile, { placeholder: "Search", text: "", remember: () => {} }));
+}
+
 function teamCard(team, position, total) {
+  const leader = new Team(team).leader(state.builds);
   const slots = team.slots.map((id, i) => {
     const build = state.builds[id];
     const tile = action("", () => pickSlot(team, i), {
-      class: build ? "tile" : "tile none",
+      class: build ? (leader && build.cookie === leader ? "tile leader" : "tile") : "tile none",
       "aria-label": build ? `Slot ${i + 1}: ${cookieLabel(build.cookie)}, ${build.name}` : `Add a cookie to slot ${i + 1}`,
     });
     if (build) {
@@ -198,7 +256,7 @@ function teamCard(team, position, total) {
   mode.onchange = () => { team.mode = state.teamMode = mode.value; store.forget(); render(); };
   const count = new Team(team).count;
   return make("div", { class: "item" },
-    make("div", { class: "team-top" }, name, mode),
+    make("div", { class: "team-top" }, name, mode, teamIcons(team)),
     make("div", { class: "slots" }, slots),
     make("div", { class: "actions" },
       action("Export", () => askShare(teamShare(team)), { disabled: !count }),
@@ -329,6 +387,10 @@ const PANELS = {
   notice: {
     title: () => "Import and Export",
     body: () => make("p", {}, notice),
+  },
+  choose: {
+    title: () => choosing.title,
+    body: choosePanel,
   },
   slot: {
     title: () => `Slot ${picking.slot + 1}`,

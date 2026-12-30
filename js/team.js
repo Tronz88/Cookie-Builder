@@ -8,6 +8,35 @@ class Team {
     this.#data = data;
   }
 
+  // The cookies in this team that are allowed to lead it
+  leaderChoices(builds) {
+    return this.#data.slots
+      .map((id) => builds[id]?.cookie)
+      .filter((cookie) => TEAM_LEADERS.includes(cookie));
+  }
+
+  // The leader is saved as a cookie name, so it survives moving slots or
+  // changing builds, and stops counting once that cookie leaves the team
+  leader(builds) {
+    const { leader } = this.#data;
+    return this.leaderChoices(builds).includes(leader) ? leader : "";
+  }
+
+  setLeader(cookie) {
+    this.#data.leader = cookie;
+  }
+
+  // Always 3 places, "" for an empty one. Older teams have none saved.
+  get treasures() {
+    return Array.from({ length: TREASURE_SLOTS }, (_, i) => this.#data.treasures?.[i] ?? "");
+  }
+
+  setTreasure(index, name) {
+    const treasures = this.treasures;
+    treasures[index] = name;
+    this.#data.treasures = treasures;
+  }
+
   get count() {
     return this.#data.slots.filter(Boolean).length;
   }
