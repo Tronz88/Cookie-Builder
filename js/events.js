@@ -1,6 +1,5 @@
 // Taps, sliders and startup.
 const TABS = ["Toppings", "Tarts", "Beascuits"];
-const emptySub = () => ({ s: "", v: 0 });
 
 function drawUndo() {
   // the message has to sit inside an open pop-up, or it can't be tapped
@@ -48,9 +47,11 @@ function findSub(key) {
   return kind === "t" ? state.tops[first].subs[second] : state.bis.subs[first];
 }
 
-function rangesFor(key) {
-  if (key.startsWith("b")) return BEASCUIT_RANGES;
-  return state.tops[key.split("-")[1]].res ? RESONANT_RANGES : TOPPING_RANGES;
+// Which piece of gear a control belongs to
+function pieceFor(key) {
+  return key.startsWith("b")
+    ? new Beascuit(state.bis)
+    : new Topping(state.tops[key.split("-")[1]]);
 }
 
 // While dragging a slider or typing a goal
@@ -64,7 +65,7 @@ document.addEventListener("input", (event) => {
     target.v = value;
     const output = byId(key + "-out");
     output.textContent = percent(value);
-    if (key.startsWith("b")) output.className = rollColor(target.s, value);
+    if (key !== "tart") output.className = pieceFor(key).colorFor(target.s, value);
   } else if (input.id === "note") {
     state.note = input.value;
     drawHeader();
@@ -86,12 +87,7 @@ document.addEventListener("change", (event) => {
   // switching cookie makes its own Undo message
   if (["res", "addgoal", "lv", "btype", "bel"].includes(input.id) || input.dataset.key) forgetUndo();
   if (input.id === "res") {
-    top.res = input.checked;
-    const ranges = top.res ? RESONANT_RANGES : TOPPING_RANGES;
-    for (const sub of top.subs) {
-      if (!ranges[sub.s]) Object.assign(sub, emptySub());
-      else sub.v = Math.min(ranges[sub.s][1], Math.max(ranges[sub.s][0], sub.v));
-    }
+    new Topping(top).setResonant(input.checked);
   } else if (input.id === "addgoal") {
     state.goals[input.value] = "";
     render();
@@ -105,7 +101,7 @@ document.addEventListener("change", (event) => {
   else if (input.tagName === "SELECT") {
     const sub = findSub(input.dataset.key);
     sub.s = input.value;
-    sub.v = input.value ? rangesFor(input.dataset.key)[input.value][1] : 0;
+    sub.v = input.value ? pieceFor(input.dataset.key).ranges[input.value][1] : 0;
   } else return;
   render();
 });

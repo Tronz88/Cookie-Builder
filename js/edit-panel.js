@@ -39,12 +39,13 @@ function rollColor(stat, value) {
 }
 
 // One substat row. key is "t-slot-row" for toppings, "b-row" for beascuits
-function substatRow(key, sub, ranges, taken) {
+function substatRow(key, sub, piece, taken) {
+  const { ranges } = piece;
   const range = ranges[sub.s];
   const options = Object.entries(ranges).map(([stat, [low, high]]) =>
     option(stat, `${statName(stat)} (${low}–${high}%)`, sub.s, taken.includes(stat)),
   );
-  const color = key.startsWith("b") && range ? rollColor(sub.s, sub.v) : "";
+  const color = range ? piece.colorFor(sub.s, sub.v) : "";
 
   return `<div class="roll" data-row="${key}"><div class="r1">
       <button class="grip" data-grip="${key}"
@@ -59,7 +60,7 @@ function substatRow(key, sub, ranges, taken) {
 
 function toppingsTab() {
   const top = state.tops[state.sel];
-  const ranges = top.res ? RESONANT_RANGES : TOPPING_RANGES;
+  const piece = new Topping(top);
   let html = `<div class="field">${icon(top.t)}<span>Slot ${state.sel + 1}</span>
     <label><input type="checkbox" id="res" ${top.res ? "checked" : ""}> Resonant</label></div>
     ${picker("topping", top.t)}`;
@@ -68,7 +69,7 @@ function toppingsTab() {
   html += `<div class="dim">Main stat: ${TOPPINGS[top.t].stat} +${TOPPINGS[top.t].main}%</div>`;
   top.subs.forEach((sub, row) => {
     const taken = top.subs.filter((other) => other !== sub).map((other) => other.s);
-    html += substatRow(`t-${state.sel}-${row}`, sub, ranges, taken);
+    html += substatRow(`t-${state.sel}-${row}`, sub, piece, taken);
   });
   return (
     html +
@@ -118,10 +119,7 @@ function beascuitTab() {
     );
   }
 
-  // Element DMG only appears once an element is chosen
-  const ranges = { ...BEASCUIT_RANGES };
-  if (!element) delete ranges["Element DMG"];
-
+  const piece = new Beascuit(state.bis);
   const [atk, hp] = BEASCUIT_LEVELS[level];
   const art = element ? `bis-${type}-${element.toLowerCase()}` : `bis-${type}`;
   const tint = ELEMENT_INFO[element]?.[1] ?? "";
@@ -132,6 +130,6 @@ function beascuitTab() {
       <img src="img/${art}.webp" alt=""
         onerror="this.onerror=null;this.src='img/bis-${type}.webp'"><div>HP<b>${hp}%</b></div></div>
     <div class="bname" style="color: ${tint}">${beascuitName(type, element)}</div>
-    ${subs.map((sub, row) => substatRow(`b-${row}`, sub, ranges, [])).join("")}`
+    ${subs.map((sub, row) => substatRow(`b-${row}`, sub, piece, [])).join("")}`
   );
 }

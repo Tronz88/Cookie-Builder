@@ -10,6 +10,11 @@ class GearPiece {
     return [];
   }
 
+  // the color of a substat's number; most gear has none
+  colorFor() {
+    return "";
+  }
+
   addStatsTo(total) {
     for (const [stat, value] of this.stats()) {
       if (stat) total[stat] += +value;
@@ -18,6 +23,21 @@ class GearPiece {
 }
 
 class Topping extends GearPiece {
+  // which substats it can have, and their [lowest, highest]
+  get ranges() {
+    return this.data.res ? RESONANT_RANGES : TOPPING_RANGES;
+  }
+
+  // Switching Resonant drops stats that aren't allowed and fits the rest into range
+  setResonant(on) {
+    this.data.res = on;
+    for (const sub of this.data.subs) {
+      const range = this.ranges[sub.s];
+      if (!range) Object.assign(sub, { s: "", v: 0 });
+      else sub.v = Math.min(range[1], Math.max(range[0], sub.v));
+    }
+  }
+
   stats() {
     const { t: type, subs } = this.data;
     if (!type) return [];
@@ -34,6 +54,16 @@ class Tart extends GearPiece {
 }
 
 class Beascuit extends GearPiece {
+  get ranges() {
+    const ranges = { ...BEASCUIT_RANGES };
+    if (!this.data.el) delete ranges["Element DMG"]; // needs an element first
+    return ranges;
+  }
+
+  colorFor(stat, value) {
+    return rollColor(stat, value);
+  }
+
   stats() {
     const { lv: level, subs } = this.data;
     if (level === "none") return [];
