@@ -4,16 +4,16 @@ const TABS = ["Toppings", "Tarts", "Beascuits"];
 function drawUndo() {
   // the message has to sit inside an open pop-up, or it can't be tapped
   (openPanel ? byId("panel") : document.querySelector("main")).append(byId("toast"));
-  byId("toast").innerHTML = undo
+  byId("toast").innerHTML = store.message
     ? '<span></span><button id="undobtn">Undo</button><button id="dismiss" aria-label="Dismiss">✕</button>'
     : "";
-  if (undo) byId("toast").firstChild.textContent = undo.message;
+  if (store.message) byId("toast").firstChild.textContent = store.message;
 }
 
 // A newer edit retires the Undo message, so Undo can't wipe that edit
 function forgetUndo() {
-  if (!undo) return;
-  undo = null;
+  if (!store.message) return;
+  store.forget();
   drawUndo();
 }
 
@@ -94,7 +94,7 @@ document.addEventListener("change", (event) => {
     byId("g-" + STATS.indexOf(input.value)).focus();
     return;
   }
-  else if (input.id === "cookie") switchCookie(input.value);
+  else if (input.id === "cookie") store.switchCookie(input.value);
   else if (input.id === "lv") state.bis.lv = input.value;
   else if (input.id === "btype") state.bis.type = input.value;
   else if (input.id === "bel") state.bis.el = input.value;
@@ -125,7 +125,7 @@ document.addEventListener("click", (event) => {
   }
 
   if (data.grip) return; // dragging is handled in js/drag.js
-  if (data.removegoal || data.pick || button.id === "copy") undo = null;
+  if (data.removegoal || data.pick || button.id === "copy") store.forget();
   if (data.panel) openPanel = data.panel;
   else if (data.close) openPanel = "";
   else if (data.removegoal) delete state.goals[data.removegoal];
@@ -140,10 +140,8 @@ document.addEventListener("click", (event) => {
   } else if (button.id === "copy") {
     const type = state.tops[state.sel].t;
     state.tops.forEach((top) => (top.t = type));
-  } else if (button.id === "undobtn") {
-    Object.assign(state, undo.before);
-    undo = null;
-  } else if (button.id === "dismiss") undo = null;
+  } else if (button.id === "undobtn") store.undo();
+  else if (button.id === "dismiss") store.forget();
   else return;
   render();
 });

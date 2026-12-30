@@ -1,0 +1,117 @@
+// Changes to your builds that Undo cares about. Each action sets up its own Undo,
+// and only this class can touch the Undo memory.
+class BuildStore {
+  #data;
+  #undo = null; // what the Undo message would bring back
+
+  constructor(data) {
+    this.#data = data;
+  }
+
+  // the Undo message, or "" when there is nothing to undo
+  get message() {
+    return this.#undo?.message ?? "";
+  }
+
+  undo() {
+    if (this.#undo) Object.assign(this.#data, this.#undo.before);
+    this.#undo = null;
+  }
+
+  // call after a change that Undo shouldn't wipe out
+  forget() {
+    this.#undo = null;
+  }
+
+  // Saves the build on screen, over the current one or as a new one
+  save(name, asNew) {
+    const data = this.#data;
+    let id = asNew ? "" : data.current;
+    this.#undo = id ? this.#snapshot(`Saved over "${data.builds[id].name}"`) : null;
+    if (!id) {
+      id = newId("b");
+      data.order.push(id);
+    }
+    data.builds[id] = { name: name || data.builds[id]?.name || "Build", ...partsOf(data) };
+    data.current = id;
+    this.#remember(id);
+    if (data.cookie) {
+      data.cookieInfo = { ...data.cookieInfo, [data.cookie]: [data.bis.type, data.bis.el] };
+    }
+  }
+
+  // Puts a saved build on the Build screen
+  open(id) {
+    const data = this.#data;
+    this.#undo = isChanged() ? this.#snapshot(`Opened "${data.builds[id].name}"`) : null;
+    Object.assign(data, partsOf(data.builds[id]), { current: id, screen: "build" });
+    this.#remember(id);
+  }
+
+  delete(id) {
+    const data = this.#data;
+    const teams = data.teams.map((team) => new Team(team)).filter((team) => team.has(id));
+    const used = teams.length;
+    const note = used ? ` and removed it from ${used} team${used > 1 ? "s" : ""}` : "";
+    this.#undo = this.#snapshot(`Deleted "${data.builds[id].name}"${note}`);
+    delete data.builds[id];
+    data.order = data.order.filter((other) => other !== id);
+    teams.forEach((team) => team.removeBuild(id));
+    if (data.current === id) data.current = "";
+  }
+
+  // Puts a fresh build on the Build screen, for this cookie if given
+  startNew(cookie) {
+    const data = this.#data;
+    this.#undo = isChanged() ? this.#snapshot("Started a new build") : null;
+    Object.assign(data, structuredClone(STARTING_BUILD), { current: "", cookie: "", note: "" });
+    repair(data);
+    if (cookie) chooseCookie(cookie);
+    data.screen = "build";
+  }
+
+  // Choosing a cookie on the Build screen opens its saved build, if it has one
+  switchCookie(typed) {
+    const data = this.#data;
+    const before = this.#snapshot("");
+    const unsaved = isChanged();
+    chooseCookie(typed);
+    const cookie = data.cookie;
+    if (cookie === before.before.cookie) return;
+    this.#undo = null;
+    const ids = cookie ? buildsFor(cookie) : [];
+    if (!ids.length) return;
+    const last = data.lastBuild?.[cookie];
+    const id = ids.includes(last) ? last : ids.at(-1);
+    this.open(id);
+    this.#undo = null;
+    if (!unsaved) return;
+    // Undo brings the gear back, now under the newly chosen cookie
+    Object.assign(before.before, { cookie, current: "" });
+    this.#undo = { ...before, message: `Opened "${data.builds[id].name}". Undo keeps your unsaved gear instead` };
+  }
+
+  deleteTeam(team) {
+    this.#undo = this.#snapshot(`Deleted "${team.name || "Unnamed Team"}", builds kept`);
+    this.#data.teams = this.#data.teams.filter((other) => other !== team);
+  }
+
+  removeFromTeam(team, slot) {
+    this.#undo = this.#snapshot("Removed from team");
+    new Team(team).remove(slot);
+  }
+
+  // Everything Undo needs to put back
+  #snapshot(message) {
+    const keys = [...BUILD_PARTS, "current", "builds", "order", "teams"];
+    return { message, before: structuredClone(Object.fromEntries(keys.map((key) => [key, this.#data[key]]))) };
+  }
+
+  // So picking a cookie brings back the build you last used for it
+  #remember(id) {
+    const data = this.#data;
+    data.lastBuild = { ...data.lastBuild, [data.builds[id].cookie]: id };
+  }
+}
+
+const store = new BuildStore(state);

@@ -46,7 +46,7 @@ function drawHeader() {
     ? make("div", { class: "saves" },
         make("small", { class: "dim" }, "Saved Builds"),
         ids.map((id) =>
-          action(state.builds[id].name, () => { if (id !== state.current) openBuild(id); }, {
+          action(state.builds[id].name, () => { if (id !== state.current) store.open(id); }, {
             "aria-pressed": String(id === state.current),
           })))
     : "";
@@ -55,7 +55,7 @@ function drawHeader() {
       `${cookieLabel(state.cookie)} · ${saved ? saved.name : "New Build"}`,
       make("div", { class: status === "Saved" ? "met" : "miss" }, status),
     ),
-    action("Save", () => (saved ? saveBuild() : askName("new")), { class: "primary" }),
+    action("Save", () => (saved ? store.save() : askName("new")), { class: "primary" }),
     saved ? action("Save As New", () => askName("new")) : "",
     list,
   );
@@ -73,17 +73,6 @@ function cookieTile(cookie, onTap, ...extra) {
 }
 
 /* ---- My Cookies ---- */
-function startBuild(cookie) {
-  undo = isChanged() ? snapshot("Started a new build") : null;
-  state.current = "";
-  state.cookie = "";
-  state.note = "";
-  Object.assign(state, structuredClone(STARTING_BUILD));
-  repair(state);
-  if (cookie) chooseCookie(cookie);
-  state.screen = "build";
-}
-
 function drawCookies() {
   const box = byId("screen-cookies");
   if (state.openCookie !== null && !buildsFor(state.openCookie).length) state.openCookie = null;
@@ -117,10 +106,10 @@ function drawCookies() {
       build.note ? make("div", { class: "dim" }, build.note) : "",
       make("div", { class: "dim" }, teams.length ? "In: " + teams.join(", ") : "Not in a team"),
       make("div", { class: "actions" },
-        action("Open", () => openBuild(id), { class: "primary" }),
+        action("Open", () => store.open(id), { class: "primary" }),
         action("Compare", () => (compareId = compareId === id ? "" : id), { "aria-pressed": String(compareId === id) }),
         action("Rename", () => askName(id)),
-        action("Delete", () => deleteBuild(id), { class: "danger" }),
+        action("Delete", () => store.delete(id), { class: "danger" }),
       ),
       diff,
     );
@@ -130,7 +119,7 @@ function drawCookies() {
       action("← Back", () => (state.openCookie = null)),
       cookieFace(cookie || "?"),
       make("h2", {}, cookieLabel(cookie)),
-      action("+ New Build", () => startBuild(cookie)),
+      action("+ New Build", () => store.startNew(cookie)),
     ),
     ...items,
   );
@@ -138,7 +127,7 @@ function drawCookies() {
 
 /* ---- Teams ---- */
 function addTeam() {
-  undo = null;
+  store.forget();
   const count = state.teams.filter((team) => team.mode === state.teamMode).length;
   state.teams.push({
     id: newId("t"), name: "Team " + (count + 1), mode: state.teamMode,
@@ -156,7 +145,7 @@ function moveTeam(team, step) {
   const shown = state.teams.filter((other) => other.mode === team.mode);
   const other = shown[shown.indexOf(team) + step];
   if (!other) return;
-  undo = null;
+  store.forget();
   const a = state.teams.indexOf(team);
   const b = state.teams.indexOf(other);
   [state.teams[a], state.teams[b]] = [state.teams[b], state.teams[a]];
@@ -176,10 +165,10 @@ function teamCard(team, position, total) {
     return tile;
   });
   const name = make("input", { value: team.name, maxlength: 40, "aria-label": "Team name" });
-  name.oninput = () => { team.name = name.value; undo = null; save(); };
+  name.oninput = () => { team.name = name.value; store.forget(); save(); };
   const mode = make("select", { "aria-label": "Game mode" },
     ["", ...GAME_MODES].map((m) => make("option", { value: m, selected: m === team.mode }, m || "No Game Mode")));
-  mode.onchange = () => { team.mode = state.teamMode = mode.value; undo = null; render(); };
+  mode.onchange = () => { team.mode = state.teamMode = mode.value; store.forget(); render(); };
   const count = new Team(team).count;
   return make("div", { class: "item" },
     make("div", { class: "team-top" }, name, mode),
@@ -189,8 +178,7 @@ function teamCard(team, position, total) {
       action("↑", () => moveTeam(team, -1), { disabled: position === 0, "aria-label": "Move team up" }),
       action("↓", () => moveTeam(team, 1), { disabled: position === total - 1, "aria-label": "Move team down" }),
       action("Delete Team", () => {
-        undo = snapshot(`Deleted "${team.name || "Unnamed Team"}", builds kept`);
-        state.teams = state.teams.filter((other) => other !== team);
+        store.deleteTeam(team);
       }, { class: "danger" }),
     ),
   );
@@ -233,9 +221,9 @@ function namePanel() {
     const name = input.value.trim() || suggestion;
     if (renaming) {
       renaming.name = name;
-      undo = null;
+      store.forget();
     }
-    else saveBuild(name, true);
+    else store.save(name, true);
     openPanel = "";
     render();
   };
@@ -251,27 +239,27 @@ function slotPanel() {
 
   if (build && !picking.change) {
     const swap = (to) => () => {
-      undo = null;
+      store.forget();
       rules.swap(slot, to);
       done();
     };
     return make("div", {},
       make("div", { class: "item" }, make("b", {}, cookieLabel(build.cookie)), make("div", { class: "dim" }, build.name)),
-      action("Open in Builder", () => { openBuild(team.slots[slot]); done(); }, { class: "primary wide" }),
+      action("Open in Builder", () => { store.open(team.slots[slot]); done(); }, { class: "primary wide" }),
       action("Change Cookie or Build", () => (picking.change = true), { class: "wide" }),
       slot > 0 ? action("Move Left", swap(slot - 1), { class: "wide" }) : "",
       slot < TEAM_SIZE - 1 ? action("Move Right", swap(slot + 1), { class: "wide" }) : "",
-      action("Remove From Team", () => { undo = snapshot("Removed from team"); rules.remove(slot); done(); }, { class: "wide danger" }),
+      action("Remove From Team", () => { store.removeFromTeam(team, slot); done(); }, { class: "wide danger" }),
     );
   }
 
-  const place = (id) => { undo = null; rules.place(slot, id); done(); };
+  const place = (id) => { store.forget(); rules.place(slot, id); done(); };
   if (picking.cookie === null) {
     const taken = rules.cookiesOutside(slot, state.builds);
     const cookies = savedCookies().filter((cookie) => !cookie || !taken.includes(cookie));
     if (!cookies.length) {
       return empty("No cookies to add. Save a build for another cookie first.", "Make a Build",
-        () => { done(); startBuild(""); });
+        () => { done(); store.startNew(""); });
     }
     const tiles = cookies.map((cookie) =>
       cookieTile(cookie, () => {
