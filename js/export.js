@@ -257,25 +257,35 @@ function exportImage() {
   return showExport([currentBuild()], safeFile(state.cookie) || "cookie build");
 }
 
+// A saved build, as it was saved
+function exportBuild(id) {
+  const build = state.builds[id];
+  return showExport([{ ...build }], safeFile(`${build.cookie} ${build.name}`) || "cookie build");
+}
+
 function exportTeam(team) {
   const builds = team.slots.filter(Boolean).map((id) => ({ ...state.builds[id] }));
   if (builds.length) return showExport(builds, safeFile(team.name) || "cookie team");
 }
 
+// Downloads whatever is at url. Used for images and share files.
+async function saveFile(filename, url) {
+  // inside a Claude artifact, saving goes through Claude
+  const downloads = await window.claude?.use?.("downloads");
+  if (downloads) {
+    const data = await (await fetch(url)).blob();
+    await downloads.save({ filename, data });
+    return;
+  }
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+}
+
 async function downloadImage() {
-  const filename = exportName + ".png";
   try {
-    // inside a Claude artifact, saving goes through Claude
-    const downloads = await window.claude?.use?.("downloads");
-    if (downloads) {
-      const data = await (await fetch(exportUrl)).blob();
-      await downloads.save({ filename, data });
-      return;
-    }
-    const link = document.createElement("a");
-    link.href = exportUrl;
-    link.download = filename;
-    link.click();
+    await saveFile(exportName + ".png", exportUrl);
   } catch (error) {
     byId("export-hint").textContent = "Couldn't download. Right-click or long-press the image to save it.";
   }

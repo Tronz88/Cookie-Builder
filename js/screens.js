@@ -73,6 +73,8 @@ function cookieTile(cookie, onTap, ...extra) {
   return tile;
 }
 
+const importButton = () => make("button", { type: "button", class: "wide import", onclick: chooseImport }, "Import File");
+
 /* ---- My Cookies ---- */
 // A search box and grid of cookie tiles. Typing only hides tiles,
 // so the box keeps focus because nothing is redrawn.
@@ -108,6 +110,7 @@ function drawCookies() {
     };
     box.replaceChildren(
       make("h2", { class: "screen-title" }, "My Cookies"),
+      importButton(),
       ...(cookies.length
         ? searchableGrid(cookies, toTile)
         : [empty("No saved builds yet. Make one on the Build screen, then press Save.",
@@ -132,6 +135,7 @@ function drawCookies() {
         action("Open", () => store.open(id), { class: "primary" }),
         action("Compare", () => (compareId = compareId === id ? "" : id), { "aria-pressed": String(compareId === id) }),
         action("Rename", () => askName(id)),
+        action("Export", () => askShare(buildShare(id))),
         action("Delete", () => store.delete(id), { class: "danger" }),
       ),
       diff,
@@ -197,7 +201,7 @@ function teamCard(team, position, total) {
     make("div", { class: "team-top" }, name, mode),
     make("div", { class: "slots" }, slots),
     make("div", { class: "actions" },
-      action("Export Team", () => exportTeam(team), { disabled: !count }),
+      action("Export", () => askShare(teamShare(team)), { disabled: !count }),
       action("↑", () => moveTeam(team, -1), { disabled: position === 0, "aria-label": "Move team up" }),
       action("↓", () => moveTeam(team, 1), { disabled: position === total - 1, "aria-label": "Move team down" }),
       action("Delete Team", () => {
@@ -221,6 +225,7 @@ function drawTeams() {
   byId("screen-teams").replaceChildren(
     make("h2", { class: "screen-title" }, "Teams"),
     make("div", { class: "chips" }, chips),
+    importButton(),
     ...(shown.length
       ? [...shown.map((team, i) => teamCard(team, i, shown.length)), action("+ New Team", addTeam, { class: "wide" })]
       : [empty(`No teams for ${label} yet.`, "+ New Team", addTeam)]),
@@ -313,6 +318,17 @@ const PANELS = {
   name: {
     title: () => (state.builds[nameFor] ? "Rename Build" : "Save Build"),
     body: namePanel,
+  },
+  share: {
+    title: () => sharing.title,
+    body: () => {
+      const choice = (label, run) => action(label, () => { openPanel = ""; run(); });
+      return make("div", { class: "line" }, choice("Image", sharing.image), choice("JSON", sharing.file));
+    },
+  },
+  notice: {
+    title: () => "Import and Export",
+    body: () => make("p", {}, notice),
   },
   slot: {
     title: () => `Slot ${picking.slot + 1}`,

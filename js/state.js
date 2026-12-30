@@ -14,7 +14,9 @@ let state = {
   teamMode: GAME_MODES[0], openCookie: null,
 };
 let compareId = ""; // saved build being compared with the one on screen
-let openPanel = ""; // "goals", "name", "slot" or "" for none
+let openPanel = ""; // "goals", "name", "slot", "share", "notice" or "" for none
+let notice = ""; // the words in the notice pop-up
+let sharing = null; // what the Share pop-up is for: { title, image, file }
 
 // Fills in anything an older build might be missing
 function repair(build) {
@@ -92,5 +94,13 @@ const isChanged = () => {
   return !saved || JSON.stringify(partsOf(saved)) !== JSON.stringify(partsOf(state));
 };
 const buildsFor = (cookie) => state.order.filter((id) => state.builds[id].cookie === cookie);
+// "Arena (2)" -> "Arena"
+const baseName = (name) => name.replace(/ \(\d+\)$/, "");
+// The name itself, or the first "Name (2)", "Name (3)"... that isn't taken
+function freeName(name, taken) {
+  let free = name;
+  for (let i = 2; taken.includes(free); i++) free = `${baseName(name).slice(0, 34)} (${i})`;
+  return free;
+}
 const newId = (letter) => letter + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 const cookieLabel = (cookie) => cookie || "No Cookie";

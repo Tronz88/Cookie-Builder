@@ -40,6 +40,35 @@ class BuildStore {
     }
   }
 
+  // Adds what a share file holds. Never overwrites anything.
+  // Returns false when you already had all of it.
+  import({ builds, team }) {
+    const data = this.#data;
+    const before = this.#snapshot("");
+    let added = 0;
+    const ids = builds.map((build) => {
+      const same = this.#findSame(build);
+      if (same) return same;
+      const id = newId("b");
+      const taken = buildsFor(build.cookie).map((other) => data.builds[other].name);
+      data.builds[id] = { ...build, name: freeName(build.name, taken) };
+      data.order.push(id);
+      added++;
+      return id;
+    });
+    const newTeam = team && this.#addTeam(team, ids);
+    if (!added && !newTeam) return false;
+
+    const parts = [];
+    if (added) parts.push(`${added} build${added > 1 ? "s" : ""}`);
+    if (newTeam) parts.push(`team "${newTeam.name || "Unnamed Team"}"`);
+    this.#undo = { ...before, message: "Imported " + parts.join(" and ") };
+    // show what arrived
+    if (team) Object.assign(data, { screen: "teams", teamMode: team.mode });
+    else Object.assign(data, { screen: "cookies", openCookie: builds[0].cookie });
+    return true;
+  }
+
   // Puts a saved build on the Build screen
   open(id) {
     const data = this.#data;
@@ -99,6 +128,33 @@ class BuildStore {
   removeFromTeam(team, slot) {
     this.#undo = this.#snapshot("Removed from team");
     new Team(team).remove(slot);
+  }
+
+  // A build you already have that matches, even if it was renamed to "Name (2)"
+  #findSame(build) {
+    const look = ({ name, ...parts }) => JSON.stringify([baseName(name), cleanBuild({ ...parts, name: "" })]);
+    const wanted = look(build);
+    return buildsFor(build.cookie).find((id) => {
+      try {
+        return look(this.#data.builds[id]) === wanted;
+      } catch (error) {
+        return false; // an unusual save just doesn't match
+      }
+    });
+  }
+
+  // Returns the new team, or null when the same one is already there
+  #addTeam({ name, mode, slots }, ids) {
+    const data = this.#data;
+    const filled = slots.map((slot) => (slot === null ? null : ids[slot]));
+    const inMode = data.teams.filter((team) => team.mode === mode);
+    const exists = inMode.some(
+      (team) => baseName(team.name) === baseName(name) && team.slots.join() === filled.join(),
+    );
+    if (exists) return null;
+    const team = { id: newId("t"), name: freeName(name, inMode.map((other) => other.name)), mode, slots: filled };
+    data.teams.push(team);
+    return team;
   }
 
   // Everything Undo needs to put back
