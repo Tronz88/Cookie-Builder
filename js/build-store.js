@@ -42,11 +42,12 @@ class BuildStore {
 
   // Adds what a share file holds. Never overwrites anything.
   // Returns false when you already had all of it.
-  import({ builds, team }) {
+  import({ type, builds, team, teams = team ? [team] : [] }) {
     const data = this.#data;
     const before = this.#snapshot("");
     let added = 0;
     const ids = builds.map((build) => {
+      if (!build) return null; // skipped while reading a backup
       const same = this.#findSame(build);
       if (same) return same;
       const id = newId("b");
@@ -56,15 +57,17 @@ class BuildStore {
       added++;
       return id;
     });
-    const newTeam = team && this.#addTeam(team, ids);
-    if (!added && !newTeam) return false;
+    const newTeams = teams.map((each) => this.#addTeam(each, ids)).filter(Boolean);
+    if (!added && !newTeams.length) return false;
 
     const parts = [];
     if (added) parts.push(`${added} build${added > 1 ? "s" : ""}`);
-    if (newTeam) parts.push(`team "${newTeam.name || "Unnamed Team"}"`);
+    if (newTeams.length === 1) parts.push(`team "${newTeams[0].name || "Unnamed Team"}"`);
+    else if (newTeams.length) parts.push(`${newTeams.length} teams`);
     this.#undo = { ...before, message: "Imported " + parts.join(" and ") };
     // show what arrived
     if (team) Object.assign(data, { screen: "teams", teamMode: team.mode });
+    else if (type === "backup") Object.assign(data, { screen: "cookies", openCookie: null, backupHiddenAt: Date.now() });
     else Object.assign(data, { screen: "cookies", openCookie: builds[0].cookie });
     return true;
   }

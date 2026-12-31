@@ -27,6 +27,7 @@ function render() {
   if (!TABS[state.tab]) state.tab = 0;
   if (!state.tops[state.sel]) state.sel = 0;
   repair(state);
+  drawBackupBar();
   drawScreens();
   byId("tabs").innerHTML = TABS.map(
     ({ name }, i) =>

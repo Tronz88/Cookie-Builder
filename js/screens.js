@@ -34,6 +34,23 @@ function drawScreens() {
   SCREENS.forEach(([id]) => (byId("screen-" + id).hidden = state.screen !== id));
 }
 
+/* ---- Backup bar ---- */
+// Shows while there is something not backed up. Closing it or backing up hides
+// it for BACKUP_QUIET, and it stays away until something changes after a backup.
+const BACKUP_QUIET = 24 * 60 * 60 * 1000; // 1 day
+function drawBackupBar() {
+  const bar = byId("backupbar");
+  bar.hidden = !state.order.length
+    || Date.now() - state.backupHiddenAt < BACKUP_QUIET
+    || state.backedUp === fingerprint(backupContents());
+  if (bar.hidden) return bar.replaceChildren();
+  bar.replaceChildren(
+    make("p", {}, "Your builds are saved only in this browser. Clearing browsing data erases them."),
+    action("Back Up Now", backUp),
+    action("✕", () => (state.backupHiddenAt = Date.now()), { "aria-label": "Close backup reminder" }),
+  );
+}
+
 /* ---- Build screen header ---- */
 function askName(target) {
   nameFor = target;
@@ -114,6 +131,7 @@ function drawCookies() {
     box.replaceChildren(
       make("h2", { class: "screen-title" }, "My Cookies"),
       importButton(),
+      cookies.length ? action("Back Up All", backUp, { class: "wide import" }) : "",
       ...(cookies.length
         ? searchableGrid(cookies, toTile)
         : [empty("No saved builds yet. Make one on the Build screen, then press Save.",

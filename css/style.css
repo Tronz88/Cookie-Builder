@@ -531,6 +531,27 @@ dialog .x {
   width: 100%;
 }
 
+/* "your builds live only in this browser" bar */
+#backupbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  background: var(--gold);
+  color: var(--bg);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+#backupbar p {
+  flex: 1 1 220px;
+  margin: 0;
+}
+#backupbar button {
+  background: var(--bg);
+  border-color: var(--bg);
+}
+
 /* My Cookies and Teams */
 .search {
   margin-bottom: 8px;

@@ -12,6 +12,8 @@ let state = {
   screen: "build", tab: 0, sel: 0, ...structuredClone(STARTING_BUILD),
   note: "", cookie: "", current: "", builds: {}, order: [], teams: [],
   teamMode: GAME_MODES[0], openCookie: null,
+  backupHiddenAt: 0, // when the backup bar was last closed or used
+  backedUp: "", // fingerprint of what the last backup held
 };
 let compareId = ""; // saved build being compared with the one on screen
 let openPanel = ""; // "goals", "name", "slot", "share", "notice" or "" for none

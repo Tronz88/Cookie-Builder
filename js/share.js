@@ -1,9 +1,11 @@
 // Sharing builds and teams as .json files.
-// { app, version, type: "build" | "team", builds: [...], team? }
+// { app, version, type: "build" | "team" | "backup", builds: [...], team?, teams? }
+// A backup holds every build and team.
 // A team's slots are positions in builds, or null for an empty slot.
 const SHARE_APP = "crk-builder";
 const SHARE_VERSION = 1;
 const SHARE_LIMIT = 200_000; // bytes, far more than a full team needs
+const BACKUP_LIMIT = 10_000_000; // a backup can hold hundreds of builds
 
 const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 
@@ -68,10 +70,35 @@ function cleanTeam(team, builds) {
 function readShareFile(text) {
   const file = JSON.parse(text);
   need(isObject(file) && file.app === SHARE_APP && file.version === SHARE_VERSION);
+  if (file.type === "backup") return readBackup(file);
+  need(text.length <= SHARE_LIMIT);
   need(file.type === "build" || file.type === "team");
   need(Array.isArray(file.builds) && file.builds.length >= 1 && file.builds.length <= TEAM_SIZE);
   const builds = file.builds.map(cleanBuild);
   return { type: file.type, builds, team: file.type === "team" ? cleanTeam(file.team, builds) : null };
+}
+
+// One odd build or team shouldn't block the rest of a backup, so it is skipped
+function readBackup({ builds, teams }) {
+  need(Array.isArray(builds) && Array.isArray(teams));
+  let skipped = 0;
+  const attempt = (read) => {
+    try {
+      return read();
+    } catch (error) {
+      skipped++;
+      return null;
+    }
+  };
+  // a bad build stays as null, so team slots still point to the right places
+  const cleanBuilds = builds.map((build) => attempt(() => cleanBuild(build)));
+  need(cleanBuilds.some(Boolean));
+  const cleanTeams = teams.map((team) => attempt(() => {
+    need(isObject(team) && Array.isArray(team.slots));
+    const slots = team.slots.map((slot) => (cleanBuilds[slot] === null ? null : slot));
+    return cleanTeam({ ...team, slots }, cleanBuilds);
+  })).filter(Boolean);
+  return { type: "backup", builds: cleanBuilds, teams: cleanTeams, skipped };
 }
 
 /* ---- Export ---- */
@@ -84,10 +111,13 @@ async function saveShareFile(words, contents) {
   const filename = words.map((word) => cookieSlug(word)).filter(Boolean).join("-") + ".json";
   try {
     await saveFile(filename, url);
+    return true;
   } catch (error) {
     showNotice("Couldn't download the file.");
+    return false;
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
   }
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 function shareBuild(id) {
@@ -95,17 +125,39 @@ function shareBuild(id) {
   saveShareFile(["build", cookie, name], { type: "build", builds: [sharedBuild(id)] });
 }
 
+// A team as written to a file. ids is the order of the builds in that file.
+const sharedTeam = (team, ids) => ({
+  name: team.name, mode: team.mode,
+  leader: new Team(team).leader(state.builds), treasures: new Team(team).treasures,
+  slots: team.slots.map((id) => (id ? ids.indexOf(id) : null)),
+});
+
 function shareTeam(team) {
   const ids = team.slots.filter(Boolean);
   saveShareFile(["team", team.name], {
     type: "team",
-    team: {
-      name: team.name, mode: team.mode,
-      leader: new Team(team).leader(state.builds), treasures: new Team(team).treasures,
-      slots: team.slots.map((id) => (id ? ids.indexOf(id) : null)),
-    },
+    team: sharedTeam(team, ids),
     builds: ids.map(sharedBuild),
   });
+}
+
+// Everything a backup holds
+const backupContents = () => ({
+  type: "backup",
+  builds: state.order.map(sharedBuild),
+  teams: state.teams.map((team) => sharedTeam(team, state.order)),
+});
+
+// A short stand-in for the contents, to tell whether they changed
+const fingerprint = (contents) =>
+  String([...JSON.stringify(contents)].reduce((hash, letter) => (Math.imul(hash, 31) + letter.charCodeAt(0)) | 0, 0));
+
+async function backUp() {
+  const today = new Date().toLocaleDateString("en-CA"); // 2026-01-31, in your time zone
+  const contents = backupContents();
+  if (!(await saveShareFile(["backup", today], contents))) return;
+  Object.assign(state, { backupHiddenAt: Date.now(), backedUp: fingerprint(contents) });
+  render();
 }
 
 /* ---- The Export pop-up ---- */
@@ -136,13 +188,15 @@ function showNotice(text) {
 async function importFile(file) {
   let shared;
   try {
-    need(file.size <= SHARE_LIMIT);
+    need(file.size <= BACKUP_LIMIT);
     shared = readShareFile(await file.text());
   } catch (error) {
-    showNotice("That file couldn't be imported. It isn't a valid build or team file.");
+    showNotice("That file couldn't be imported. It isn't a valid build, team or backup file.");
     return;
   }
-  if (store.import(shared)) render();
+  const added = store.import(shared);
+  if (shared.skipped) showNotice(`${shared.skipped} damaged item(s) in that backup were skipped.`);
+  else if (added) render();
   else showNotice("You already have everything in that file.");
 }
 
